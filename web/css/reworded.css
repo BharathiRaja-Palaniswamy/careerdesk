@@ -1,0 +1,6 @@
+/* A job's popup › Resume: each line Claude reworded, your words above the posting's version. */
+
+.reworded { display: grid; gap: 10px; margin: 12px 0; }
+.reworded .pair { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.reworded .before { color: var(--faint); text-decoration: line-through; font-size: 13px; }
+.reworded .after { color: var(--ink); }

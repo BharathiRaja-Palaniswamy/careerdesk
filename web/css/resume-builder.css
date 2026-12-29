@@ -1,0 +1,19 @@
+/* Resume generator: title picker, skill chips, point lists with tick and move, Build PDF. */
+
+.builder { display: grid; gap: 12px; }
+.builder-titles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.builder-custom { display: flex; gap: 6px; align-items: center; }
+.builder-custom input, .builder-custom select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.chip.pick { cursor: pointer; font: inherit; font-size: 12px; }
+.chip.pick.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.builder-part { display: grid; gap: 8px; }
+.points { list-style: none; display: grid; gap: 6px; }
+.point { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: start; }
+.point.off .point-text { color: var(--faint); }
+.point input { margin-top: 4px; }
+.btn.tiny { padding: 0 8px; font-size: 13px; line-height: 1.6; }
+.builder-actions { position: sticky; bottom: 0; padding: 12px 0; background: var(--paper); align-items: center; }
+
+@media (max-width: 720px) {
+  .builder-custom { flex-wrap: wrap; }
+}

@@ -1,0 +1,38 @@
+/* The Profile screen's side panel: the resume chat and the list of versions. */
+
+.profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.side-panel { position: sticky; top: 24px; display: grid; gap: 12px; }
+
+.chat { display: grid; gap: 10px; }
+.claude-status { margin: -6px 0 0; font-size: 12px; }
+.chat-log { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; font-size: 14px; }
+.chat-log:empty::before { content: "Tell me what to change: a summary, a line, a skill. You'll see the change before anything is saved.";
+  color: var(--muted); font-size: 13px; }
+.bubble { padding: 8px 12px; border-radius: 12px; max-width: 92%; white-space: pre-wrap; }
+.bubble.me { justify-self: end; background: var(--accent); color: #fff; }
+.bubble.them { background: var(--paper); }
+.proposal { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent-soft); }
+.proposal ul { margin-left: 18px; display: grid; gap: 4px; }
+/* Inside a chat: editable fields and drafts (the assistant's referral skill). */
+.proposal input { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.proposal .btn { justify-self: start; }
+.drafts { display: grid; gap: 12px; }
+.draft { display: grid; gap: 6px; }
+.draft textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+.chat-form { display: flex; gap: 8px; align-items: flex-end; }
+.chat-form textarea { flex: 1; resize: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+
+.history { list-style: none; display: grid; gap: 6px; margin-top: 8px; font-size: 13px; }
+.history li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+.history li.current { background: var(--good-soft); }
+.history li.viewing { outline: 2px solid var(--accent); }
+.history .note { display: block; font-weight: 500; }
+.history button { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+
+.viewing-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;
+  padding: 10px 14px; border-radius: 12px; background: var(--stretch-soft); color: var(--stretch); font-weight: 500; }
+
+@media (max-width: 1000px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .side-panel { position: static; }
+}

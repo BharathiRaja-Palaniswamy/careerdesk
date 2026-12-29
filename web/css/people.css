@@ -1,0 +1,36 @@
+/* StarPlace (the companies you starred) and ReachPeople (the panel for one job). */
+
+.star-form { display: grid; gap: 8px; margin-bottom: 14px; }
+.star-row { display: flex; gap: 8px; }
+.star-row input { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.star-card { display: grid; gap: 8px; }
+.star-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.star-card .title { font-size: 16px; font-weight: 600; }
+.star-card .meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.star-card .note { font-size: 13px; }
+
+/* A job's People tab: your connections at a company, grouped by role, with a draft right in the card. */
+.people-section { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.people-group summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 4px 0; }
+.people-list { list-style: none; display: grid; gap: 6px; margin: 4px 0 6px; }
+.person-row { display: grid; gap: 6px; }
+.person-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
+.person-line .muted { flex: 1 1 200px; font-size: 13px; }
+.btn.small { padding: 3px 10px; font-size: 13px; }
+.drafter { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--paper); }
+.drafter-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.drafter-controls input { flex: 1 1 180px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; }
+.drafter textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; }
+.reach { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); margin: auto; padding: 0; border: 0;
+  border-radius: var(--radius); box-shadow: 0 20px 60px rgba(23, 32, 46, 0.3); }
+.reach::backdrop { background: rgba(23, 32, 46, 0.45); }
+.reach-head { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 12px; align-items: start;
+  padding: 18px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+#reach-body { display: grid; gap: 18px; padding: 18px 20px 22px; }
+.reach-section { display: grid; gap: 8px; }
+.reach-list { margin-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.search-link { color: var(--accent); }
+.search-link::after { content: " ↗"; font-size: 12px; }
+.note-text { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+.contact-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.contact-form input { flex: 1 1 160px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }

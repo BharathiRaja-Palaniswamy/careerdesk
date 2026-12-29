@@ -1,0 +1,23 @@
+/* The assistant: a chat button at the bottom right of every screen, and the panel it opens. */
+
+.assistant-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 20; width: 58px; height: 58px; border: 0;
+  border-radius: 50%; background: var(--ink); color: #fff; font-size: 26px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(23, 32, 46, 0.3); }
+.assistant-launcher:hover { background: var(--accent); }
+
+.assistant { position: fixed; right: 24px; bottom: 24px; z-index: 20; width: min(420px, calc(100vw - 32px));
+  height: min(640px, calc(100vh - 48px)); display: flex; flex-direction: column; background: var(--card);
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 48px rgba(23, 32, 46, 0.25); overflow: hidden; }
+.assistant-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px;
+  background: var(--ink); color: #fff; }
+.assistant-head div { display: grid; }
+.assistant-head span { font-size: 12px; opacity: 0.8; }
+.assistant-close { border: 0; background: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.assistant .chat-log { flex: 1; max-height: none; padding: 14px 16px; }
+.assistant .chips { padding: 0 16px 8px; }
+.assistant .chips .chip { cursor: pointer; font: inherit; font-size: 13px; }
+.assistant .chat-form { padding: 10px 12px; border-top: 1px solid var(--line); }
+
+@media (max-width: 520px) {
+  .assistant { right: 0; bottom: 0; width: 100vw; height: 100vh; border-radius: 0; }
+}

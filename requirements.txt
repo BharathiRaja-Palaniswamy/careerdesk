@@ -1,0 +1,18 @@
+# The web app
+fastapi>=0.165  # refuses bodies that aren't JSON: part of the defence against other websites
+uvicorn[standard]>=0.30
+pydantic>=2.7
+# Trust the computer's own certificate list for HTTPS (careerdesk/__init__.py).
+truststore>=0.9
+# Reading the Department of Labor's H-1B file (careerdesk/jobs/h1b.py).
+openpyxl>=3.1
+# Applying: the resume PDF, and filling forms in a window you can see (careerdesk/apply/).
+# After installing: .venv/bin/python -m playwright install chromium
+playwright>=1.50
+
+# Claude (optional: on with ANTHROPIC_API_KEY; see careerdesk/claude/)
+anthropic>=2.0
+
+# Tests
+pytest>=8
+httpx>=0.27

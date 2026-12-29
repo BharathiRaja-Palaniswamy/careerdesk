@@ -1,0 +1,8 @@
+[
+  {"name": "Lumen AI", "careers": "https://jobs.ashbyhq.com/lumen-ai", "system": "Ashby", "matching": 1, "open": 6,
+   "h1b_filings": 38, "checked": "Today 7:00 AM", "note": "Met their team at the AI Tinkerers meetup"},
+  {"name": "Brightpath", "careers": "https://boards.greenhouse.io/brightpath", "system": "Greenhouse", "matching": 1, "open": 23,
+   "h1b_filings": 112, "checked": "Today 7:00 AM", "note": ""},
+  {"name": "Sundial Studio", "careers": "https://sundial.example/careers", "system": "Own page (safe reader)", "matching": 0, "open": 2,
+   "h1b_filings": 5, "checked": "Today 7:00 AM", "note": "Nothing matching yet: you'll see it the day one opens"}
+]

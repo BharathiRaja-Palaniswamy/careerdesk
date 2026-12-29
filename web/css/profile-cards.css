@@ -1,0 +1,18 @@
+/* Profile cards: About, What I know, Achievements, Experience (one card per job), Projects, Education. */
+
+.fact-card { display: grid; gap: 10px; margin-bottom: 14px; }
+.fact-title:empty { display: none; }
+.fact-lines { display: grid; gap: 6px; padding-left: 18px; }
+.fact-lines .where { color: var(--faint); font-size: 13px; }
+.skill-group { display: grid; gap: 6px; }
+.skill-group .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fact-group { margin: 6px 0 14px; }
+.group-title { margin: 4px 0 10px; }
+.job-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.job-head .title, .project .title { font-weight: 600; }
+.job-head .dates { white-space: nowrap; font-size: 13px; }
+.project { display: grid; gap: 4px; }
+
+@media (max-width: 720px) {
+  .job-head { flex-direction: column; }
+}

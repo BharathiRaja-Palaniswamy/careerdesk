@@ -1,0 +1,74 @@
+/* CareerDesk's look: colours, type, the side navigation and buttons. Screen parts are in screens.css. */
+
+:root {
+  --ink: #17202E;
+  --muted: #5B6577;
+  --faint: #8A93A3;
+  --paper: #F7F6F2;
+  --card: #FFFFFF;
+  --line: #E3E1DA;
+  --accent: #2F5D8A;        /* actions */
+  --accent-soft: #E6EEF6;
+  --good: #1F7A5C;          /* strong fit, applied */
+  --good-soft: #E3F2EB;
+  --stretch: #9A6200;       /* stretch */
+  --stretch-soft: #FBF0DA;
+  --skip: #8A93A3;          /* skipped by a rule */
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(23, 32, 46, 0.04), 0 1px 1px rgba(23, 32, 46, 0.03);
+  --shadow-up: 0 4px 14px rgba(23, 32, 46, 0.08);
+  --focus: 0 0 0 3px rgba(47, 93, 138, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; background: var(--paper); color: var(--ink);
+  font: 15px/1.5 "Inter", system-ui, sans-serif; }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 18px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+input, textarea, select { font: inherit; color: var(--ink); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card); transition: border-color 0.15s, box-shadow 0.15s; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
+[hidden] { display: none !important; }
+
+/* The side navigation, with this week's progress toward the target. */
+.nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 24px 16px;
+  background: var(--ink); color: #E9EDF3; }
+.brand { font-size: 20px; font-weight: 700; padding: 0 10px; }
+.nav nav { display: grid; gap: 2px; }
+.nav-group { margin: 14px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #7F8A9C; }
+.nav-group:first-child { margin-top: 0; }
+.tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.04em; color: #AEB7C6; vertical-align: 1px; }
+.nav button { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border: 0; border-radius: 10px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nav button:hover { background: rgba(255, 255, 255, 0.07); }
+.nav button.now { background: rgba(255, 255, 255, 0.13); font-weight: 600; }
+.count { min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent); font-size: 12px; text-align: center; }
+.count:empty { display: none; }
+.week { margin-top: auto; padding: 12px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); }
+.week-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #AEB7C6; }
+.bar { height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: #7FC8A9; }
+
+main { min-width: 0; padding: 32px 40px 64px; max-width: 1240px; }
+
+.btn { display: inline-block; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent);
+  color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn { transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s; }
+.btn:hover:not(:disabled) { background: #264D73; border-color: #264D73; }
+.btn.ghost { background: none; color: var(--accent); }
+.btn.ghost:hover:not(:disabled) { background: var(--accent-soft); }
+.btn.quiet { border-color: var(--line); background: none; color: var(--muted); }
+.btn.quiet:hover:not(:disabled) { border-color: #CFCBC0; background: var(--card); color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; }
+  .nav { position: static; height: auto; }
+  main { padding: 24px 16px 48px; }
+}

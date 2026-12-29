@@ -1,0 +1,25 @@
+# Secrets: never committed (scripts/check_secrets.py also stops a commit that holds one)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+*service-account*.json
+*service_account*.json
+
+# Your own data: your profile read from your resume, applications, the database, resumes, screenshots.
+# It stays on your computer.
+data/private/
+storage/
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+
+# Local environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

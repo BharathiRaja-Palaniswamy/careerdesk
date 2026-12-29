@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerDesk</title>
+<!-- The wireframe: every screen of CareerDesk in one page. Profile reads your
+     real profile (module 1); the other screens use mock data (web/mock/) until
+     their modules are built. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/people.css">
+<link rel="stylesheet" href="css/assistant.css">
+<link rel="stylesheet" href="css/reworded.css">
+<link rel="stylesheet" href="css/profile-cards.css">
+<link rel="stylesheet" href="css/resume-builder.css">
+<link rel="stylesheet" href="css/resume-list.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/job-popup.css">
+</head>
+<body>
+<aside class="nav">
+  <p class="brand">CareerDesk</p>
+  <nav>
+    <p class="nav-group">You</p>
+    <button type="button" data-screen="profile" class="now">Profile</button>
+    <p class="nav-group">Find</p>
+    <button type="button" data-screen="jobs">Jobs <span class="count" id="count-jobs"></span></button>
+    <button type="button" data-screen="starplace"><span>StarPlace <span class="tag">preview</span></span> <span class="count" id="count-stars"></span></button>
+    <button type="button" data-screen="posting">Add a posting</button>
+    <p class="nav-group">Apply</p>
+    <button type="button" data-screen="applications">Applications <span class="count" id="count-applications"></span></button>
+  </nav>
+  <div class="week">
+    <p class="week-label">This week</p>
+    <p class="week-count"><strong id="week-done">0</strong> of <span id="week-target">30</span> applied</p>
+    <div class="bar"><span id="week-bar"></span></div>
+  </div>
+</aside>
+
+<main>
+  <section class="screen now" id="profile">
+    <header class="screen-head"><h1>Profile</h1><p class="muted">Everything about you, and the resumes built from it.</p></header>
+    <div class="profile-layout">
+      <div id="profile-body"></div>
+      <aside class="side-panel">
+        <section class="card chat" aria-labelledby="chat-title">
+          <h2 id="chat-title">Change your profile</h2>
+          <p class="claude-status muted" id="claude-status"></p>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="chat-form" id="chat-form">
+            <textarea id="chat-input" rows="2" maxlength="2000" placeholder="e.g. move &quot;insights agent&quot; to top" aria-label="Message"></textarea>
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="history-title">
+          <h2 id="history-title">Versions</h2>
+          <ol class="history" id="history"></ol>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="jobs">
+    <header class="screen-head"><h1>Jobs</h1><p class="muted">Today's best, posted in the last 14 days and checked against your rules: where you'll work, your level, and sponsorship if your profile needs it. Each job appears once, however many places it was found.</p></header>
+    <div class="refresh-bar">
+      <div class="muted" id="refresh-status">Not read yet.</div>
+      <button class="btn ghost" type="button" id="refresh">Refresh</button>
+    </div>
+    <div class="filters" id="job-filters"></div>
+    <div class="list" id="job-list"></div>
+  </section>
+
+  <section class="screen" id="starplace">
+    <header class="screen-head"><h1>StarPlace</h1><p class="muted">Companies you'd love to work at. Their careers pages are checked every day; matching roles show first in Jobs with a ★.</p></header>
+    <form class="card star-form" id="star-form">
+      <label for="star-input">Company name or careers page link</label>
+      <div class="star-row">
+        <input id="star-input" maxlength="200" placeholder="e.g. Lumen AI, or https://jobs.ashbyhq.com/lumen-ai">
+        <button class="btn" type="submit">★ Add</button>
+      </div>
+    </form>
+    <div class="list" id="star-list"></div>
+  </section>
+
+  <section class="screen" id="posting">
+    <header class="screen-head"><h1>Add a posting</h1><p class="muted">Found a role yourself? Paste its link or its text. Your resume is tailored to it on one page: your own lines, chosen and ordered for this job.</p></header>
+    <form class="card paste" id="paste-form">
+      <label for="paste-text">A job link (from a company's job page) or the post's text (from LinkedIn or anywhere)</label>
+      <textarea id="paste-text" rows="6" maxlength="20000" placeholder="https://jobs.ashbyhq.com/…  or paste the whole post"></textarea>
+      <button class="btn" type="submit">Get my resume ready</button>
+    </form>
+    <div id="paste-result"></div>
+  </section>
+
+  <section class="screen" id="applications">
+    <header class="screen-head"><h1>Applications</h1><p class="muted">Every job you're interested in, from getting ready to an offer. Click a card for its details.</p></header>
+    <div id="kanban"></div>
+    <div class="board-panels">
+      <details class="card answers">
+        <summary>Your LinkedIn connections <span class="muted" id="connections-count"></span></summary>
+        <p class="muted">So each job can show who you know at the company. CareerDesk never reads LinkedIn: download your own
+          data there (Settings › Data privacy › Get a copy of your data › Connections), then choose the Connections.csv
+          LinkedIn emails you. It stays on your computer.</p>
+        <div class="actions"><input type="file" id="connections-file" accept=".csv,text/csv"><span class="muted" id="connections-saved"></span></div>
+      </details>
+      <details class="card answers">
+        <summary>Your answers for application forms</summary>
+        <form id="answers-form">
+          <div class="answer-fields"></div>
+          <div class="actions"><button class="btn" type="submit">Save</button><span class="muted" id="answers-saved"></span></div>
+        </form>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- The assistant: always there, bottom right, on every screen (assistant.js). Its first skill is
+     referral requests (referral.js); later skills plug into the same chat. -->
+<button class="assistant-launcher" type="button" id="assistant-open" aria-label="Open the CareerDesk assistant">💬</button>
+<section class="assistant" id="assistant" role="dialog" aria-label="CareerDesk assistant" hidden>
+  <header class="assistant-head">
+    <div><strong>CareerDesk assistant</strong><span>Referral requests · never sends anything</span></div>
+    <button class="assistant-close" type="button" id="assistant-close" aria-label="Close the assistant">×</button>
+  </header>
+  <div class="chat-log" id="referral-log" aria-live="polite"></div>
+  <div class="chips" id="referral-choices"></div>
+  <form class="chat-form" id="referral-form">
+    <textarea id="referral-input" rows="2" maxlength="20000" aria-label="Message"></textarea>
+    <button class="btn" type="submit">Send</button>
+  </form>
+</section>
+
+<!-- ReachPeople: opened from a job card or a job's popup (reach.js). -->
+<dialog class="reach" id="reach" aria-labelledby="reach-title">
+  <header class="reach-head">
+    <div><p class="label">ReachPeople</p><h2 id="reach-title"></h2></div>
+    <button class="btn quiet" type="button" id="reach-close">Close</button>
+  </header>
+  <div id="reach-body"></div>
+</dialog>
+
+<script src="js/app.js"></script>
+<script src="js/profile-cards.js"></script>
+<script src="js/builder-points.js"></script>
+<script src="js/resume-list.js"></script>
+<script src="js/resume-builder.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/resume-chat.js"></script>
+<script src="js/history.js"></script>
+<script src="js/jobcard.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/starplace.js"></script>
+<script src="js/reach.js"></script>
+<script src="js/posting.js"></script>
+<script src="js/people-groups.js"></script>
+<script src="js/review-tabs.js"></script>
+<script src="js/answers.js"></script>
+<script src="js/connections.js"></script>
+<script src="js/referral.js"></script>
+<script src="js/assistant.js"></script>
+<script src="js/pipeline.js"></script>
+<script src="js/job-details.js"></script>
+<script src="js/board.js"></script>
+<script src="js/job-popup.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

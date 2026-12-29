@@ -1,0 +1,57 @@
+{
+  "name": "Alex Rivera",
+  "headline": "Senior Software Engineer · Frontend, Full-Stack & AI Product · React, TypeScript, Node, LLMs",
+  "location": "San Francisco, CA",
+  "email": "alex@example.com",
+  "phone": "555-010-0199",
+  "summaries": {
+    "frontend": "Senior frontend engineer with 9 years building fast, accessible customer products in React and TypeScript.",
+    "fullstack": "Engineer who builds features end to end: React front ends, Node services and the data behind them.",
+    "ai": "Product engineer shipping LLM features to customers, on top of 9 years of frontend and full-stack work."
+  },
+  "skills": [
+    {"name": "React", "tracks": ["frontend", "fullstack", "ai"]},
+    {"name": "TypeScript", "tracks": ["frontend", "fullstack"]},
+    {"name": "CSS", "tracks": ["frontend"]},
+    {"name": "Node.js", "tracks": ["fullstack"]},
+    {"name": "PostgreSQL", "tracks": ["fullstack"]},
+    {"name": "LLMs", "tracks": ["ai"]},
+    {"name": "RAG", "tracks": ["ai"]}
+  ],
+  "jobs": [
+    {
+      "title": "Senior Software Engineer", "company": "Northwind", "location": "San Francisco, CA",
+      "start": "2021-03", "end": null, "about": "A booking platform for small businesses.",
+      "bullets": [
+        {"text": "Built an LLM-powered assistant that drafts replies to customer messages, cutting response time by 35%", "tracks": ["ai", "fullstack"]},
+        {"text": "Rebuilt the booking flow in React, raising completed bookings by 12%", "tracks": ["frontend"]},
+        {"text": "Designed the Node API behind the new calendar sync", "tracks": ["fullstack"]}
+      ]
+    },
+    {
+      "title": "Software Engineer", "company": "Contoso Shop", "location": "Oakland, CA",
+      "start": "2017-06", "end": "2021-02", "about": "An online store with 2M monthly visits.",
+      "bullets": [
+        {"text": "Led the move to a shared component library used by 4 teams", "tracks": ["frontend"]},
+        {"text": "Improved page load time by 40% with code splitting and image work", "tracks": ["frontend"]}
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Recipe Finder", "about": "A search app for home cooks.", "link": "",
+      "bullets": [{"text": "Semantic search over 10,000 recipes with embeddings and a reranker", "tracks": ["ai"]}]
+    }
+  ],
+  "education": [
+    {"degree": "BS Computer Science", "school": "State University", "location": "Sacramento, CA", "finished": "2017-05"}
+  ],
+  "preferences": {
+    "tracks": ["frontend", "fullstack", "ai"],
+    "levels": ["senior", "staff"],
+    "remote": "US",
+    "onsite_areas": ["Bay Area"],
+    "needs_sponsorship": false,
+    "weekly_target": 30
+  }
+}

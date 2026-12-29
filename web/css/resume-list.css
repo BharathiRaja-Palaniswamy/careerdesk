@@ -1,0 +1,18 @@
+/* Profile › Resumes: the page tabs, section heads, and one card per saved resume. */
+
+.page-tabs { margin-bottom: 18px; }
+.section-head { display: grid; gap: 2px; margin: 8px 0 12px; }
+.section-head h2 { font-size: 17px; }
+.resume-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 26px; }
+.resume-card { display: grid; gap: 10px; align-content: start; transition: border-color 0.15s, box-shadow 0.15s; }
+.resume-card:hover { border-color: #CFCBC0; box-shadow: 0 2px 10px rgba(23, 32, 46, 0.06); }
+.resume-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.resume-card .actions .btn { padding: 5px 12px; font-size: 13px; }
+.resume-card.stale { border-color: var(--stretch); }
+.notice { padding: 6px 10px; border-radius: 8px; background: var(--stretch-soft); color: var(--stretch); font-size: 13px; }
+.resume-card-meta { display: flex; align-items: center; gap: 10px; }
+.resume-card-meta .muted { margin-right: auto; font-size: 13px; }
+.btn.text { padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 500; }
+.btn.text:hover:not(:disabled) { border: 0; background: none; color: var(--ink); text-decoration: underline; }
+.btn.text.danger-text { color: #A3302A; font-weight: 600; }
+.empty { margin-bottom: 26px; }
