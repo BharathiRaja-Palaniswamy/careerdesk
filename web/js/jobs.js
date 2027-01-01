@@ -12,8 +12,8 @@
      already acted on      jobs you're interested in or applied to leave this list: they live in Applications
    Hidden jobs are in the Hidden tab with the reason. Jobs hidden only for being older than
    a week are counted there, not listed: they are just stale.
-   Order: your StarPlace companies first (★), then New jobs (first found in the last 2 days),
-   then rank: 70% the job's fit, 30% the company's weight. Each card is drawn by jobcard.js. */
+   Order: as the server sends it (careerdesk/jobs/order.py, D38): trending first, then starred companies, then
+   Frontend, then the rest; newest first, then the better fit. Each card is drawn by jobcard.js. */
 
 (() => {
   const { el, state, json } = CD;
@@ -49,7 +49,7 @@
     const requests = report.requests ? ` ${report.requests} requests, all to free sources.` : "";
     const found = report.discovered ? ` ${report.discovered} new companies discovered.` : "";
     return `Read ${report.at}: ${report.companies} companies, ${report.read.toLocaleString()} postings, `
-      + `${report.kept.toLocaleString()} your kind of role.${remotive}${adzuna}${found}${requests}${failed}`;
+      + `${report.kept.toLocaleString()} your kind of role.${remotive}${adzuna}${found}${CD.trending.note(report)}${requests}${failed}`;
   }
 
   CD.loadJobs = async () => {
@@ -81,10 +81,6 @@
       refreshButton.disabled = false;
     }
   });
-
-  function ordered(jobs) {
-    return [...jobs].sort((a, b) => (CD.starred(b.company) - CD.starred(a.company)) || (b.new - a.new) || b.rank - a.rank);
-  }
 
   function capped(cards, total) {
     if (total > cards.length) {
@@ -137,7 +133,7 @@
       return;
     }
     const open = (j) => !CD.inReview(j.id) && !CD.applied(j.id);  // already acted on: in Applications
-    const shown = ordered(state.jobs.filter((j) => open(j) && !CD.hidden(j) && (showing === "all" || j.track === showing)));
+    const shown = (state.jobs.filter((j) => open(j) && !CD.hidden(j) && (showing === "all" || j.track === showing)));
     const today = more ? shown : shown.slice(0, DAILY_CAP);
     const cards = capped(today.map(CD.jobCard), shown.length);
     list.replaceChildren(...(cards.length ? cards : [el("p", "card muted", emptyNote())]));

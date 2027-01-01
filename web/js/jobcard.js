@@ -40,7 +40,7 @@
     box.append(el("p", "", job.pay ? `Pay: ${job.pay} (posting)` : "Pay: not in the posting"));
     if (job.h1b_median) box.append(el("p", "muted", `H-1B wages filed: median ${job.h1b_median} for its computer jobs`));
     if (job.warn) box.append(el("p", "warn", `Watch: ${job.warn}`));
-    box.append(lookups(job.company));  // no posting link here: you open it from Applications, after "I'm interested"
+    box.append(lookups(job.company));  // no posting link here: you open it from Applications, once it's in Up next
     if (job.seen_on.includes("Adzuna")) {
       const credit = CD.outLink("Jobs by Adzuna", "https://www.adzuna.com");
       credit.className = "adzuna-credit";
@@ -56,6 +56,8 @@
 
   function chips(job) {
     const row = el("div", "chips");
+    const hot = CD.trending.chip(job);
+    if (hot) row.append(hot);
     if (job.new) row.append(el("span", "chip new", "New"));
     row.append(el("span", `chip ${job.fit}`, FIT[job.fit]), el("span", "chip", TRACKS[job.track]), el("span", "chip", job.setup),
       el("span", "chip", job.h1b_filings === null ? "H-1B: not imported yet"
@@ -79,10 +81,11 @@
 
   function action(job, hidden) {
     if (CD.applied(job.id)) return el("span", "chip strong", "Applied");
-    if (CD.inReview(job.id)) return el("span", "chip", "Interested: in Applications");
-    const pick = el("button", hidden ? "btn quiet" : "btn", hidden ? "I'm interested anyway" : "I'm interested");
+    if (CD.inReview(job.id)) return el("span", "chip", "In Applications");
+    const pick = el("button", hidden ? "btn quiet" : "btn ghost", hidden ? "Next in line anyway" : "Next in line");
     pick.type = "button";
-    pick.addEventListener("click", () => { pick.disabled = true; CD.interested(job); });
+    pick.title = "Put this role into Up next on the Applications board now";
+    pick.addEventListener("click", () => { pick.disabled = true; CD.window.nextInLine(job); });
     return pick;
   }
 
@@ -95,6 +98,8 @@
       el("p", "meta", `${job.location} · ${job.posted_days}d ago · Seen on: ${job.seen_on.join(", ")}`), chips(job));
     const why = el("ul", "why");
     if (hidden) why.append(el("li", "", hidden));
+    const whyNow = CD.trending.why(job);
+    if (whyNow) why.append(whyNow);
     job.why.forEach((w) => why.append(el("li", "", w)));
     job.gaps.forEach((g) => why.append(el("li", "gap", g)));
     main.append(why, money(job));

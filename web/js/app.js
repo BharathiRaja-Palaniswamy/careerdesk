@@ -85,8 +85,9 @@ window.CD = (() => {
     return state.review.some((e) => e.job.job_id === jobId);
   }
 
-  /** "I'm interested": queue the job for the review agent. The job's text goes along for jobs you brought. */
-  async function interested(job) {
+  /** A job you asked for directly (Add a posting, a referral): straight to Getting ready, the agent starts (D39).
+      Roles from Jobs go through Up next instead (window-actions.js). The job's text goes along for jobs you brought. */
+  async function prepareNow(job) {
     await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ job_id: job.id, company: job.company, role: job.role, track: job.track, url: job.url || "",
                              location: job.location || "", score: job.score || 0, description: job.description || "" }) });
@@ -117,5 +118,5 @@ window.CD = (() => {
     await Promise.all([CD.loadJobs(), CD.loadApplications(), CD.loadReview()]);
   }
 
-  return { state, draw, el, json, shortDate, safeHref, outLink, firstUp, places, changed, applied, inReview, interested, starred, start };
+  return { state, draw, el, json, shortDate, safeHref, outLink, firstUp, places, changed, applied, inReview, prepareNow, starred, start };
 })();

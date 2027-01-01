@@ -7,16 +7,19 @@ Two drafts, both for you to edit and send yourself (CareerDesk never sends anyth
     message  a longer message for someone you're already connected with, with one real line
              from your resume that fits the role, and an offer to send your resume
 
-The drafts are templates filled with your profile's facts: your current title and company,
-and the first line of your resume version for the role's track. Nothing is made up, and
-no model is called. How you know the person decides the opening line.
+Claude writes them (claude_draft.py, D30), with 1 or 2 pointers from your experience that fit the posting and
+one of your app links when one fits; code checks each. A draft Claude couldn't write, or that fails a check,
+is the template instead: your current title and company and the first line of your resume version for the
+role's track, with an opening that depends on how you know the person. `by` says which.
 """
 
 from typing import Literal
 
 from pydantic import BaseModel
 
+from ..claude import client
 from ..profile.model import Profile
+from . import claude_draft
 from ..profile.versions import version
 
 NOTE_LIMIT = 300
@@ -26,6 +29,7 @@ Relation = Literal["connection", "worked", "studied", "met", "friend", "cold"]
 class Draft(BaseModel):
     note: str
     message: str
+    by: str = "code"  # "claude" when Claude wrote at least one of them
 
 
 def _opening(relation: Relation, where: str) -> str:
@@ -47,7 +51,19 @@ def _line(text: str) -> str:
     return text if not text or acronym else text[0].lower() + text[1:]
 
 
-def draft(profile: Profile, track: str, role: str, company: str, name: str, relation: Relation, where: str) -> Draft:
+def draft(profile: Profile, track: str, role: str, company: str, name: str, relation: Relation, where: str,
+          posting: str = "") -> Draft:
+    """Claude's drafts where they pass the checks, the template for the rest."""
+    plain = template(profile, track, role, company, name, relation, where)
+    try:
+        written = claude_draft.write(profile, role, company, name, relation, where, posting or role)
+    except client.Unavailable:
+        return plain
+    return Draft(note=written.get("note", plain.note), message=written.get("message", plain.message),
+                 by="claude" if written else "code")
+
+
+def template(profile: Profile, track: str, role: str, company: str, name: str, relation: Relation, where: str) -> Draft:
     first = name.split()[0] if name.split() else "there"
     now = profile.jobs[0]
     you = f"I'm a {now.title} at {now.company}"

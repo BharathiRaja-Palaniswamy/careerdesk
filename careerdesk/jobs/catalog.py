@@ -38,6 +38,12 @@ MANUAL = [
            cost="Free", limits="You download it once a quarter and import it (careerdesk/jobs/h1b.py)",
            terms="dol.gov/agencies/eta/foreign-labor/performance"),
 ]
+# Asked by their own clients, not by fetch.py (so they aren't in ALLOWED_HOSTS):
+KEYED = [
+    Source(name="Tavily", host="api.tavily.com", what="Search of news and tech talk, for Trending (careerdesk/trending/)",
+           cost="Free plan: 1,000 credits a month, no card; a basic search is 1 credit", limits="6 searches per Refresh "
+           "(only when you press it); LinkedIn excluded from every search", terms="tavily.com/terms"),
+]
 # Not used, and why: SerpAPI (Google is suing it over scraping), The Muse (refuses automated requests),
 # LinkedIn, Glassdoor, Levels.fyi, Blind (their terms forbid automated reading), Workday sites (no public API).
 

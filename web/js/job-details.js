@@ -1,8 +1,11 @@
 /* A job's details: what the popup on the Applications board shows (job-popup.js).
 
    CD.jobDetails(item) -> nodes, for a board item {column, job, entry?, app?}:
+     Up next           Proceed / Ignore
      Getting ready     the review agent's step, or why it needs your attention (Try again)
-     Ready to apply    Application · Resume · People · Interview (review-tabs.js), and Apply / Skip
+     Approve resume    what Claude changed and added, Approve / Regenerate (resume-approval.js, D40)
+     Ready to apply    Reach out first (reach-out.js), whether the resume fit as is, then Application · Resume ·
+                       People · Interview (review-tabs.js), and Apply / Not now
      Applying          what Apply filled and left, the resume sent, and "I submitted it"
      Applied and on    the dates, the resume sent, and the next step (interview, offer) or Close
    Apply (POST /api/apply) opens the form in a window you can see and fills it; you press Submit there. */
@@ -83,19 +86,24 @@
     const nodes = [];
     if (working[id] && working[id].application.id) return [progress(working[id].application, working[id])];
     if (working[id]) nodes.push(el("p", "warn", working[id].error));
+    if (entry.status === "upnext") return [el("p", "muted", "Up next: Proceed to have the review agent prepare it."), CD.window.buttons(entry)];
+    if (entry.status === "approve") return CD.resumeApproval(entry);
     if (entry.status === "queued" || entry.status === "preparing") {
       return [el("p", "muted", entry.status === "preparing" ? `${entry.step}…` : "Waiting for the review agent…")];
     }
     if (entry.status === "attention") nodes.push(el("p", "warn", entry.problem));
+    if (entry.status === "ready") nodes.push(CD.reachOut(entry));  // Reach out first (reach-out.js, D41)
+    if (entry.status === "ready" && entry.fits) nodes.push(el("p", "approve-why", `Your resume fits as it is: ${entry.fit_reason}`));
     const actions = el("div", "actions");
     if (entry.status === "ready") actions.append(button("Apply", "btn", (b) => apply(entry, b)));
-    if (entry.status === "attention") {
-      actions.append(button("Try again", "btn ghost", async () => { await send(`/api/review/${encodeURIComponent(id)}/retry`, "POST"); CD.loadReview(); }));
+    const decide = CD.window.buttons(entry);  // Try again / Ignore, or Not now
+    if (decide) actions.append(...decide.children);
+    if (entry.status === "closed") {
+      actions.append(button("Remove", "btn quiet", async () => {
+        await send(`/api/review/${encodeURIComponent(id)}`, "DELETE");
+        CD.loadReview();
+      }));
     }
-    actions.append(button(entry.status === "closed" ? "Remove" : "Skip", "btn quiet", async () => {
-      await send(`/api/review/${encodeURIComponent(id)}`, "DELETE");
-      CD.loadReview();
-    }));
     if (entry.status === "ready") nodes.push(...CD.reviewTabs(entry, actions));  // Application · Resume · People · Interview
     else nodes.push(actions);
     return nodes;

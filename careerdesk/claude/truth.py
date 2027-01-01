@@ -2,7 +2,7 @@
 
 Claude may rephrase; it may not add facts. A sentence fails when it has:
     a number      that isn't in the source ("40%", "11M", "3x", "2019")
-    a technology  from the known list (score.OTHER_TECH) that the source doesn't mention
+    a technology  from the known lists (jobs/skills.py KNOWN_SKILLS, score.OTHER_TECH) the source doesn't mention
     a name        a capitalized word (a company, product, school, tool) that the source never uses;
                   a hyphenated word is checked part by part ("LangGraph-based" is fine when LangGraph is yours)
 The source is your profile plus what you typed: what you tell CareerDesk is true is a source.
@@ -12,6 +12,9 @@ Each problem is named, so you see exactly why a change was left out.
 import re
 
 from ..jobs.score import OTHER_TECH
+from ..jobs.skills import KNOWN_SKILLS
+
+TECH = list(dict.fromkeys(KNOWN_SKILLS + OTHER_TECH))
 
 # Capitalized words that are just English or resume words, never claims on their own.
 PLAIN = set("""I A An The And Or But For With In On At To Of By From As My Our Your This That These Those It Its
@@ -35,11 +38,12 @@ def problems(text: str, source: str) -> list[str]:
         found.append(f"the number{'s' if len(missing_numbers) > 1 else ''} {', '.join(missing_numbers)} "
                      f"{'aren' if len(missing_numbers) > 1 else 'isn'}'t in your profile")
     lower_source = source.lower()
-    for tech in OTHER_TECH:
+    for tech in TECH:
         if re.search(rf"(?<![\w+#]){re.escape(tech)}(?![\w+#])", text) and tech.lower() not in lower_source:
             found.append(f"{tech} isn't in your profile")
     words = re.findall(r"(?<![.!?]\s)(?<!^)\b[A-Z][A-Za-z0-9.+#-]{2,}", text)
-    parts = {part for word in words for part in word.split("-") if part[:1].isupper() and len(part) > 2}
+    parts = {part.rstrip(".") for word in words for part in word.split("-")  # "Acme." ends a sentence: "Acme"
+             if part[:1].isupper() and len(part.rstrip(".")) > 2}
     for name in sorted(parts):
         if name not in PLAIN and name.lower() not in lower_source:
             found.append(f"“{name}” isn't in your profile")

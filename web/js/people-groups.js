@@ -13,7 +13,9 @@
   const RELATIONS = { connection: "LinkedIn connection", worked: "Worked together", studied: "Studied together",
                       met: "Met at an event", friend: "Friend" };
 
-  function draftFor(job, person, holder) {
+  /** A referral draft for `person`, in `holder` (POST /api/referral/draft: Claude's, checked, or the template).
+      `options.profileLink`: also offer their LinkedIn profile link (the People tab; "Reach out first" doesn't). */
+  function draftFor(job, person, holder, options = { profileLink: true }) {
     const box = el("div", "drafter");
     const relation = el("select", "reason");
     Object.entries(RELATIONS).forEach(([key, label]) => {
@@ -32,6 +34,7 @@
       go.disabled = true;
       const response = await fetch("/api/referral/draft", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ track: job.track, role: job.role, company: job.company, name: person.name,
+                               job_id: job.job_id || "",
                                relation: relation.value, where: relation.value === "connection" || relation.value === "friend" ? "" : where.value.trim() }) });
       go.disabled = false;
       if (!response.ok) { out.replaceChildren(el("p", "warn", "Couldn't draft it. Try again.")); return; }
@@ -48,7 +51,7 @@
       });
       const row = el("div", "actions");
       row.append(copy, count);
-      if (person.url) row.append(profileLink(person, "Open their LinkedIn to send"));
+      if (options.profileLink && person.url) row.append(profileLink(person, "Open their LinkedIn to send"));
       out.replaceChildren(text, row);
     });
     const controls = el("div", "drafter-controls");
@@ -56,6 +59,8 @@
     box.append(controls, out);
     holder.replaceChildren(box);
   }
+
+  CD.draftReferral = draftFor;
 
   function profileLink(person, label) {
     return CD.outLink(label || person.name, person.url);

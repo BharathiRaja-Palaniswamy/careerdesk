@@ -1,11 +1,12 @@
 """The review agent: works through the review queue in the background, one job at a time.
 
-For each job you said "I'm interested" to, it gets everything ready, then marks it Ready:
+For each job you said Proceed to (or asked for directly), it gets everything ready, then marks it Ready:
 
     1. still open?   asks the job's board (Greenhouse, Lever, Ashby); a closed posting stops here
     2. resume        your resume tailored to the posting, as a one-page PDF (resume/): lines chosen
-                     by code, worded for the posting by Claude and checked (resume/writer.py),
-                     with what changed, what it asks for that you have, and the gaps
+                     by code, fitted to the posting by Claude and checked (resume/writer.py), with what
+                     changed, what it asks for that you have, and the gaps. When Claude says your resume
+                     already fits, it's Ready; when it customized it, it waits in "approve" (D40)
     3. form          reads the application form, with no window and without typing anything, and
                      lists the questions your answer bank can't answer, so you can answer them first
     4. interview     the interview process, when the posting describes it (interview.py; no request)
@@ -22,6 +23,7 @@ MAX_TRIES attempts per job (then "attention", with the reason), and a job is nev
 import threading
 from pathlib import Path
 
+from ..apply import folders
 from ..apply.answers import load as load_answers
 from ..apply.browser import can_open, form_questions
 from ..jobs import store as jobs
@@ -29,6 +31,7 @@ from ..jobs.fetch import FetchError
 from ..profile.store import load_profile
 from ..referral.link import Unreadable, from_link
 from ..resume.onepage import one_page
+from ..resume.writer import Wording, write
 from . import queue
 from .interview import process as interview_process
 
@@ -64,6 +67,13 @@ def prepare(entry: queue.Entry) -> queue.Entry:
         entry.step = name
         queue.save(entry)
 
+    posting = _posting(entry)
+    if entry.redo_resume:  # Regenerate: only the resume again
+        step("Writing your resume again")
+        entry.status = _resume(entry, posting)
+        entry.redo_resume, entry.step = False, ""
+        return _ready(entry)
+
     step("Checking the posting is still open")
     entry.still_open = still_open(job.url)
     if entry.still_open is False:
@@ -71,22 +81,50 @@ def prepare(entry: queue.Entry) -> queue.Entry:
         return entry
 
     step("Tailoring your resume")
-    found = jobs.posting(job.job_id)
-    posting = f"{found.title}\n{found.description}" if found else job.description
-    path = folder(job.job_id) / "resume.pdf"
-    made = one_page(load_profile(), job.track, posting or job.role, path)
-    entry.resume, entry.changes, entry.asked, entry.gaps = str(path), made.changes, made.asked, made.gaps
-    entry.reworded, entry.worded_by = made.reworded, made.worded_by
+    after = _resume(entry, posting)
 
     if can_open(job.url):
         step("Reading the application form")
         entry.questions = form_questions(job.url, load_answers())
 
     entry.interview = interview_process(posting or "")
+    entry.status, entry.step, entry.problem = after, "", ""
+    return _ready(entry)
 
 
-    entry.status, entry.step, entry.problem = "ready", "", ""
+def _ready(entry: queue.Entry) -> queue.Entry:
+    """A job that is Ready gets its resume saved as the file you attach and Apply sends (D41)."""
+    if entry.status == "ready":
+        job = entry.job
+        entry.resume_copy = folders.resume_copy(entry.resume, job.company, job.role, load_profile().name)
     return entry
+
+
+def _posting(entry: queue.Entry) -> str:
+    found = jobs.posting(entry.job.job_id)
+    return f"{found.title}\n{found.description}" if found else entry.job.description
+
+
+def rebuild_resume(entry: queue.Entry, wording: Wording) -> None:
+    """The resume made again from stored wording (no Claude call): after you untick new lines or skills (D42)."""
+    _resume(entry, _posting(entry), word=lambda *args, **kwargs: wording)
+
+
+def _resume(entry: queue.Entry, posting: str, word=None) -> str:
+    """The resume step. Returns the status once every step is done: "approve" when Claude customized the resume
+    (it waits for your approval, D40), else "ready"."""
+    job = entry.job
+    path = folder(job.job_id) / "resume.pdf"
+    made = one_page(load_profile(), job.track, posting or job.role, path, word=word or write, note=entry.note,
+                    propose=True)
+    entry.resume, entry.changes, entry.asked, entry.gaps = str(path), made.changes, made.asked, made.gaps
+    entry.reworded, entry.worded_by = made.reworded, made.worded_by
+    entry.fits, entry.fit_reason = made.fits, made.fit_reason
+    entry.new_lines = [a.model_dump() for a in made.added]
+    entry.new_skills = [s.model_dump() for s in made.new_skills]
+    entry.wording = made.wording
+    customized = made.worded_by == "claude" and not made.fits and bool(made.reworded or made.added or made.new_skills)
+    return "approve" if customized else "ready"
 
 
 def work_once() -> bool:

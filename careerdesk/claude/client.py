@@ -9,7 +9,7 @@ Every call:
   - is refused before it is made when this month's spending plus the call's most it could cost
     would pass the cap
   - ask: offers exactly one tool and is told to answer through it, so the answer is structured data
-    that code checks, never free text acted on. (Sonnet 5.5 and Opus 5.5 don't accept forcing a
+    that code checks, never free text acted on. An answer cut off at max_tokens is refused, never used. (Sonnet 5.5 and Opus 5.5 don't accept forcing a
     tool with tool_choice, so it is "auto"; an answer without the tool is refused, not guessed at.)
   - turn: offers an agent's tools; Claude only asks for them, and code runs each one
   - is capped in length (max_tokens) and time (timeout), and caches the instructions and your
@@ -112,6 +112,8 @@ def ask(feature: str, system: str, context: str, request: str, tool: dict, max_t
                    {"type": "text", "text": context, "cache_control": {"type": "ephemeral"}}],
         "messages": [{"role": "user", "content": request}],
         "tools": [tool], "tool_choice": {"type": "auto"}})
+    if response.stop_reason == "max_tokens":  # a cut-off answer is incomplete: never read as a (shorter) answer
+        raise Unavailable(f"Claude's answer was cut off at its length limit ({max_tokens} tokens), so it wasn't used.")
     for block in response.content:
         if block.type == "tool_use":
             return block.input

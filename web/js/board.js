@@ -1,9 +1,12 @@
-/* Applications board: every job from "I'm interested" to an offer, as cards in columns (like Jira).
+/* Applications board: every job from Up next to an offer, as cards in columns (like Jira).
 
-   One card per job. A job in the review queue (state.review) sits in the agent's columns until you apply; once it
-   has an application (state.applications), that is its card:
+   One card per job. The board fills itself, at most 10 jobs at a time from Up next to Applying (the window: D39,
+   careerdesk/review/window.py; its buttons are in window-actions.js). A job in the review queue (state.review)
+   sits in the agent's columns until you apply; once it has an application (state.applications), that is its card:
+     Up next         picked for you from Jobs: Proceed (the agent starts) or Ignore (Not interested)
      Getting ready   the review agent is preparing it (a red "Needs attention" when it couldn't finish)
-     Ready to apply  resume tailored, form read, people found
+     Approve resume  Claude customized the resume: review what changed and was added, Approve or Regenerate
+     Ready to apply  resume tailored, form read, people found (or Not now)
      Applying        the form was opened; waiting for you to press Submit there
      Applied · Interview · Offer   as things happen
    Closed jobs (posting gone, or you closed the application) are hidden; "Show closed" adds their column.
@@ -16,7 +19,7 @@
   const { el, state } = CD;
   const root = document.getElementById("kanban");
   const COLUMNS = [
-    ["getting", "Getting ready"], ["ready", "Ready to apply"], ["filling", "Applying"],
+    ["upnext", "Up next"], ["getting", "Getting ready"], ["approve", "Approve resume"], ["ready", "Ready to apply"], ["filling", "Applying"],
     ["applied", "Applied"], ["interview", "Interview"], ["offer", "Offer"], ["closed", "Closed"],
   ];
   const NEXT = { filling: ["applied", "I submitted it"], applied: ["interview", "Got an interview"],
@@ -33,7 +36,7 @@
       if (!seen || a.started > seen.started) apps.set(a.jobId, a);
     });
     const fromReview = state.review.filter((e) => !apps.has(e.job.job_id)).map((e) => ({
-      column: e.status === "ready" ? "ready" : e.status === "closed" ? "closed" : "getting",
+      column: { upnext: "upnext", approve: "approve", ready: "ready", closed: "closed" }[e.status] || "getting",
       job: e.job, entry: e, when: e.added }));
     const fromApps = [...apps.values()].map((a) => {
       const entry = state.review.find((e) => e.job.job_id === a.jobId);
@@ -48,6 +51,9 @@
     const e = item.entry;
     if (e.status === "preparing") return `${e.step}…`;
     if (e.status === "queued") return "Waiting for the review agent";
+    if (e.status === "approve") return `${e.new_lines.length + e.new_skills.length} new points, ${e.reworded.length} reworded: open to review`;
+    if (e.status === "ready" && e.fits) return "Resume fits as it is";
+    if (e.status === "upnext") return [CD.places(e.job.location), e.job.score ? `fit ${e.job.score}` : ""].filter(Boolean).join(" · ");
     return [CD.places(e.job.location), e.job.score ? `fit ${e.job.score}` : ""].filter(Boolean).join(" · ");
   }
 
@@ -62,6 +68,8 @@
     if (CD.starred(item.job.company)) tags.append(el("span", "chip source", "★ StarPlace"));
     if (item.entry && item.entry.status === "attention") tags.append(el("span", "chip status attention", "Needs attention"));
     if (tags.children.length) box.append(tags);
+    const decide = !item.app && CD.window.buttons(item.entry);
+    if (decide) box.append(decide);
     const next = item.app && NEXT[item.app.status];
     if (next) {
       const b = el("button", "btn ghost small", next[1]);

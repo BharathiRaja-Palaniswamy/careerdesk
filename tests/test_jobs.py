@@ -71,14 +71,23 @@ def test_html_becomes_plain_text_and_pay_is_found():
     ("Senior Frontend Engineer", "frontend"), ("Staff Full Stack Engineer", "fullstack"), ("AI Product Engineer", "ai"),
     ("Senior Backend Engineer", ""), ("Account Executive", ""), ("Sr. Counsel - Product, Engineering & AI", ""),
     ("iOS Engineer", ""),
+    ("Forward Deployed Engineer", "fullstack"), ("Senior Forward-Deployed Software Engineer", "fullstack"),
+    ("Forward Deployed AI Engineer", "ai"), ("Deployment Engineer", ""),
+    ("Forward Deployed Engineer, Customer Solutions", "fullstack"), ("Frontend Developer, Mobile Web", "frontend"),
+    ("Senior Backend Engineer, Payments", ""),
 ])
 def test_your_kind_of_role(title, expected):
     assert track(posting(title=title)) == expected
 
 
+@pytest.mark.parametrize("title", ["Senior Backend Software Engineer", "Staff Software Engineer, Infrastructure"])
+def test_software_engineer_in_the_title_is_always_kept(title):
+    assert track(posting(title=title, description="Kubernetes, Go and databases")) == "fullstack"
+
+
 def test_a_plain_title_is_decided_by_its_description():
     assert track(posting(title="Software Engineer")) == "frontend"  # React, TypeScript, CSS, front end, React
-    assert track(posting(title="Software Engineer", description="Kubernetes and databases")) == ""
+    assert track(posting(title="Software Engineer", description="Kubernetes and databases")) == "fullstack"  # kept
 
 
 @pytest.mark.parametrize("location, setup, country, expected", [
@@ -99,6 +108,7 @@ def test_where_the_role_may_be(location, setup, country, expected):
     ({"description": "You must be authorized to work in the US without sponsorship."}, "can't sponsor"),
     ({"title": "Engineering Manager, Frontend"}, "manager"),
     ({"title": "Frontend Engineer II"}, "Below senior"),
+    ({"title": "Software Engineer, Early Career (AI)"}, "Below senior"),
     ({"title": "Senior Machine Learning Engineer, Ads Ranking"}, "modeling"),
     ({"posted": "2026-11-01"}, "Posted more than"),
 ])
@@ -138,6 +148,16 @@ def test_the_same_role_posted_twice_is_one_card():
     cards = jobs(two, load_profile(), TODAY)
     assert len(cards) == 1
     assert cards[0].location == "Remote - US; San Francisco, CA" and cards[0].setup == "remote"
+
+
+def test_the_same_role_posted_once_per_city_is_one_card():
+    cities = ["Aarhus, Denmark", "Albuquerque, NM, USA", "Remote - US"]
+    copies = [(posting(key=f"ashby:acme:{n}", title=f"Senior Software Engineer, AI Data - {city}", location="Remote"),
+               "ai", "2026-11-20") for n, city in enumerate(cities)]
+    copies.append((posting(key="ashby:acme:9", title="Senior Software Engineer, AI Data - Payments", location="Remote"),
+                   "ai", "2026-11-20"))
+    titles = sorted(c.role for c in jobs(copies, load_profile(), TODAY))
+    assert len(titles) == 2 and titles[1].endswith("- Payments")  # a team name isn't a place: its own role
 
 
 def test_similar_roles_at_one_company_fold_under_the_best():
@@ -198,3 +218,16 @@ def test_not_interested_is_saved_and_stays_hidden():
     client.post("/api/jobs/not-interested", json={"job_id": "greenhouse:acme:1"})
     store.replace_company("Acme", [(posting(), "frontend")], "2026-11-21")  # a refresh reads it again
     assert client.get("/api/jobs").json()["jobs"][0]["dismissed"]
+
+
+def test_the_jobs_order_is_trending_then_starred_then_frontend_then_newest_then_fit():
+    from careerdesk.jobs.listing import Job
+    from careerdesk.jobs.order import ordered
+
+    def card(id, company="Acme", track="fullstack", days=1, score=80, trending=False):
+        return Job(id=id, company=company, role="r", track=track, level="senior", location="", setup="", posted_days=days,
+                   seen_on=[], fit="strong", score=score, pay="", why=[], gaps=[], url="", trending=trending)
+    cards = [card("old-fe", track="frontend", days=5), card("fs"), card("star", company="Starry", days=9),
+             card("hot", days=30, score=60, trending=True), card("new-fe", track="frontend", days=0, score=70),
+             card("new-fe-better", track="frontend", days=0, score=90)]
+    assert [c.id for c in ordered(cards, starred={"starry"})] == ["hot", "star", "new-fe-better", "new-fe", "old-fe", "fs"]

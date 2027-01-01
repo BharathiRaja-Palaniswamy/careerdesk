@@ -3,7 +3,7 @@
    POST /api/tailor       the job, its fit, and the tailored resume: what changed, what it asks
                           for that you have, the gaps (careerdesk/resume/)
    POST /api/tailor/pdf   the tailored resume as a one-page PDF, downloaded
-   "I'm interested" queues the job for the review agent, which gets it ready in Review.
+   "Prepare it" sends the job straight to Getting ready on the Applications board (you asked for it: no Up next).
    A LinkedIn link is never opened: paste its text instead. Text is shown as text, never HTML. */
 
 (() => {
@@ -51,7 +51,7 @@
       url: job.url, description: found.description, company_score: 50, company_why: [], rank: job.score,
       h1b_filings: null, h1b_median: null, warn: null,
     });
-    CD.interested(state.jobs[state.jobs.length - 1]);
+    CD.prepareNow(state.jobs[state.jobs.length - 1]);
     button.disabled = true;
     button.textContent = "Interested: in Applications";
   }
@@ -77,7 +77,7 @@
 
     const actions = el("div", "actions");
     const pdf = el("button", "btn", "Download PDF");
-    const pick = el("button", "btn ghost", "I'm interested");
+    const pick = el("button", "btn ghost", "Prepare it");
     [pdf, pick].forEach((b) => { b.type = "button"; });
     pdf.addEventListener("click", () => download(text, job.track, pdf));
     pick.addEventListener("click", () => interested(found, pick));

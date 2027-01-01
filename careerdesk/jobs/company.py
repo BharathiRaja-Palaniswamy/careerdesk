@@ -8,8 +8,8 @@
                      +5 with 1 to 9, -15 with none (only once you've imported the file: h1b.py)
     layoffs          later: California WARN notices
 
-The Jobs list is ordered by your StarPlace stars first, then by rank: 70% the job's
-fit, 30% the company's weight. Both numbers and their reasons are on every card.
+The rank (70% the job's fit, 30% the company's weight) picks the best role to show when several at one company
+fold together; both numbers and their reasons are on every card. The list's order is in order.py (D38).
 """
 
 from datetime import date

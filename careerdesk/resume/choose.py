@@ -24,8 +24,10 @@ from collections import Counter
 from pydantic import BaseModel
 
 from ..jobs.score import ALIASES, OTHER_TECH, _asks
+from ..jobs.skills import KNOWN_SKILLS
 from ..profile.model import Bullet, Profile
 from ..profile.versions import Version, version
+from .additions import Added, NewSkill
 from .rules import KEEP, KEEP_PROJECT, MAX_SKILLS, RESULT, SHARED_CAP, STOP
 
 
@@ -37,6 +39,11 @@ class Tailored(BaseModel):
     gaps: list[str]  # what the posting asks for that your profile doesn't have
     reworded: list[dict[str, str]] = []  # {"before", "after"}: lines Claude reworded (writer.py)
     worded_by: str = "code"  # "claude" once Claude's checked wording is on the page
+    fits: bool = False  # Claude found your resume already fits: nothing to approve (D40)
+    fit_reason: str = ""  # why it fits, or what it needed
+    added: list[Added] = []  # new lines on the page, waiting for your approval
+    new_skills: list[NewSkill] = []  # missing skills on the page, waiting for your tick
+    wording: dict = {}  # the writer's checked wording (writer.Wording), for a rebuild after your ticks
 
 
 def _words(text: str) -> set[str]:
@@ -86,7 +93,8 @@ def tailor(profile: Profile, track: str, posting: str, keep: tuple[int, ...] = K
         changes.append(f"Left out {len(skills) - MAX_SKILLS} skills it doesn't ask for: {', '.join(skills[MAX_SKILLS:])}")
 
     have = {s.name.lower() for s in profile.skills}
-    gaps = [t for t in OTHER_TECH if t.lower() not in have and _asks(posting, [t], capitals=True)]
+    gaps = [t for t in dict.fromkeys(KNOWN_SKILLS + OTHER_TECH)  # the skills it asks for that you lack (D42)
+            if t.lower() not in have and _asks(posting, [t], capitals=True)]
     tailored = base.model_copy(update={"jobs": jobs, "projects": projects, "skills": skills[:MAX_SKILLS]})
     return Tailored(version=tailored, asked=asked, changes=changes, gaps=gaps)
 

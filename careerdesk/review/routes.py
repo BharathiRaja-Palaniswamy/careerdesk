@@ -1,15 +1,23 @@
 """The review routes.
 
-    POST   /api/review                {job}: "I'm interested": queue the job for the review agent
+    POST   /api/review                {job}: a job you asked for directly (Add a posting, a referral): straight to
+                                      Getting ready (the review agent starts)
+    POST   /api/review/next           {job}: "Next in line" on Jobs: into Up next now (review/window.py)
     GET    /api/review                every job in the review queue, with its status, what's ready, and your
-                                      connections there grouped by role (worked out now, from your import)
-    DELETE /api/review/{job_id}       skip: take the job out of the queue
+                                      connections there grouped by role; tops the window up first (window.fill)
+    POST   /api/review/{job_id}/proceed  Up next -> Getting ready
+    POST   /api/review/{job_id}/ignore   out of the window and Not interested (Ignore, Not now)
+    POST   /api/review/{job_id}/approve  {"lines", "skills"}: what you ticked stays on the resume and joins your
+                                         profile (D40, D42); unticked comes off (the resume is rebuilt, no Claude)
+    POST   /api/review/{job_id}/regenerate  {"note"}: Claude writes the resume again, following your note
+    DELETE /api/review/{job_id}       take the job out of the queue (after you applied, or a closed one)
     POST   /api/review/{job_id}/retry try again after "attention"
     GET    /api/review/{job_id}/resume  the tailored one-page resume the agent made
     POST   /api/connections           {"csv"}: import LinkedIn's Connections.csv (its text)
     GET    /api/connections           how many connections are imported
 """
 
+from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -18,7 +26,7 @@ from pydantic import BaseModel, Field
 
 from ..profile.store import load_profile
 from ..resume.rules import file_name
-from . import agent, connections, queue
+from . import agent, approval, connections, queue, window
 
 router = APIRouter(prefix="/api")
 
@@ -34,13 +42,58 @@ def add(job: queue.Job) -> queue.Entry:
     return entry
 
 
+@router.post("/review/next")
+def next_in_line(job: queue.Job) -> queue.Entry:
+    return window.next_in_line(job)
+
+
 @router.get("/review")
 def review() -> list[queue.Entry]:
+    window.fill(date.today())
     found = queue.entries()
     for entry in found:
         entry.connections = connections.grouped(entry.job.company, entry.job.track)
         entry.known = sum(len(group["people"]) for group in entry.connections)
     return found
+
+
+@router.post("/review/{job_id}/proceed")
+def proceed(job_id: str) -> queue.Entry:
+    entry = window.proceed(job_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Not in the review queue.")
+    return entry
+
+
+@router.post("/review/{job_id}/ignore")
+def ignore(job_id: str) -> dict:
+    window.ignore(job_id, date.today())
+    return {"ignored": job_id}
+
+
+class Note(BaseModel):
+    note: str = Field(default="", max_length=500)
+
+
+class Ticked(BaseModel):
+    lines: list[int] | None = None  # the new lines you ticked, by position; None: all
+    skills: list[str] | None = None  # the missing skills you ticked; None: all
+
+
+@router.post("/review/{job_id}/approve")
+def approve(job_id: str, body: Ticked | None = None) -> queue.Entry:
+    try:
+        return approval.approve(job_id, body.lines if body else None, body.skills if body else None)
+    except approval.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
+
+
+@router.post("/review/{job_id}/regenerate")
+def regenerate(job_id: str, body: Note) -> queue.Entry:
+    try:
+        return approval.regenerate(job_id, body.note)
+    except approval.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
 
 
 @router.delete("/review/{job_id}")

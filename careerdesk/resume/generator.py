@@ -66,7 +66,7 @@ def _lines(picked: list[str], every: list[str]) -> list[Line]:
     return [Line(text=t, picked=True) for t in picked] + [Line(text=t, picked=False) for t in every if t not in picked]
 
 
-def _your_words(*_) -> Wording:
+def _your_words(*_, **__) -> Wording:
     return Wording()  # the starting picks keep your wording; rephrasing is a choice you make per line
 
 

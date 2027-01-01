@@ -8,6 +8,8 @@
     weighed   the company's weight (company.py) and the rank: 70% fit, 30% company
     folded    of several shown roles at one company in one track, the best is the card
               and the rest are counted on it ("+N similar") and marked folded
+    trending  a role at a trending company carries its label and why now; Trending decides what that means
+              (careerdesk/trending/labels.py), including that the age rule doesn't apply to it
 
 The track, the rules and the score are all worked out again on every read, so a change
 to your profile or to a rule changes the list at once, without reading the boards again.
@@ -22,8 +24,9 @@ from ..profile.model import Profile
 from .company import rank, weights
 from .h1b import employer_key
 from .model import Posting
-from .rules import STAFF, hidden_reason, track as track_of
+from .rules import BAY_AREA, NOT_US, STAFF, US, hidden_reason, track as track_of
 from .score import fit
+from ..trending import labels as trending_labels
 
 
 class Job(BaseModel):
@@ -57,11 +60,29 @@ class Job(BaseModel):
     h1b_filings: int | None = None  # Department of Labor data: a later step
     h1b_median: str | None = None
     warn: str | None = None  # California WARN notices: a later step
+    trending: bool = False  # at a trending company (trending/labels.py)
+    trending_why: str = ""  # why now, from the search results
+    trending_source: str = ""  # the result that says so
+
+
+PLACE_SUFFIX = re.compile(r"\s[-–—]\s([^-–—]+)$")
+
+
+def _without_place(title: str) -> str:
+    """A trailing " - <place>" removed: "Software Engineer - Aarhus, Denmark" -> "Software Engineer". It counts as a
+    place when it reads like one ("City, ST", a Bay Area city, a country, the US, remote); "- Payments" stays."""
+    while (found := PLACE_SUFFIX.search(title)):  # "... - Remote - US": both parts are places
+        tail = found.group(1)
+        if not ("," in tail or "remote" in tail.lower() or BAY_AREA.search(tail) or NOT_US.search(tail) or US.search(tail)):
+            break
+        title = title[:found.start()]
+    return title
 
 
 def _same_role(title: str) -> str:
-    """A title reduced to what makes it a role: "Sr. Frontend Engineer (Remote)" -> "senior frontend engineer"."""
-    title = re.sub(r"\(.*?\)|-.*remote.*$", "", title.lower())
+    """A title reduced to what makes it a role: "Sr. Frontend Engineer (Remote)" -> "senior frontend engineer"; the
+    same role posted once per city ("... - Austin, TX", "... - Denver, CO") is one role."""
+    title = re.sub(r"\(.*?\)", "", _without_place(title).lower())
     title = re.sub(r"\bsr\b\.?", "senior", title)
     return " ".join(re.findall(r"[a-z0-9+#]+", title))
 
@@ -98,13 +119,17 @@ NEW_DAYS = 2
 
 def jobs(kept: list[tuple[Posting, str, str]], profile: Profile, today: date,
          found_by: dict[str, str] | None = None, h1b: dict[str, tuple[int, int | None]] | None = None,
-         dismissed: set[str] | None = None) -> list[Job]:
+         dismissed: set[str] | None = None, trending: dict | None = None) -> list[Job]:
     """The cards. `found_by` says how each discovered company was found, by name in lower case;
-    `h1b` is the imported H-1B history by employer key (empty before any import)."""
+    `h1b` is the imported H-1B history by employer key (empty before any import);
+    `trending` is trending_labels.current() (empty: no labels)."""
+    trending = trending or {}
     weight = weights(kept, found_by or {}, today, h1b)
     cards = []
     for posting, track, first_seen, seen_on in _merge(kept):
-        reason = hidden_reason(posting, today, profile.preferences.needs_sponsorship)
+        reason = hidden_reason(posting, today, profile.preferences.needs_sponsorship,
+                               max_age_days=trending_labels.age_limit(posting.company, trending))
+        hot = trending_labels.label(posting.company, trending)
         scored = fit(posting, track, profile)
         since = posting.posted or first_seen
         company = weight.get(posting.company.lower())
@@ -119,7 +144,8 @@ def jobs(kept: list[tuple[Posting, str, str]], profile: Profile, today: date,
             company_score=company.score if company else 50, company_why=company.why if company else [],
             rank=0 if reason else rank(scored.score, company.score if company else 50),
             h1b_filings=filings, h1b_median=f"${wage:,}" if wage else None, first_seen=first_seen,
-            new=(today - date.fromisoformat(first_seen)).days < NEW_DAYS, dismissed=posting.key in (dismissed or set())))
+            new=(today - date.fromisoformat(first_seen)).days < NEW_DAYS, dismissed=posting.key in (dismissed or set()),
+            trending=hot is not None, trending_why=hot.why if hot else "", trending_source=hot.source_url if hot else ""))
 
     shown = sorted((c for c in cards if c.fit in ("strong", "stretch")), key=lambda c: -c.rank)
     best: dict[tuple[str, str], Job] = {}

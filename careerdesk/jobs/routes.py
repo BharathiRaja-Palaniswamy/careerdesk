@@ -11,10 +11,10 @@ from datetime import date
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from ..profile.store import load_profile
 from . import guard, store
 from .catalog import SOURCES, Source
-from .listing import Job, jobs
+from .current import current
+from .listing import Job
 from .refresh import refresh
 
 router = APIRouter(prefix="/api/jobs")
@@ -28,10 +28,8 @@ class JobList(BaseModel):
 
 @router.get("")
 def job_list() -> JobList:
-    found_by = {c["name"].lower(): c["found_by"] for c in store.discovered()}
-    h1b, h1b_file = store.h1b()
-    return JobList(jobs=jobs(store.postings(), load_profile(), date.today(), found_by, h1b, store.dismissed()),
-                   refresh=store.last_refresh(), h1b_file=h1b_file)
+    return JobList(jobs=current(date.today()),
+                   refresh=store.last_refresh(), h1b_file=store.h1b()[1])
 
 
 @router.post("/refresh")

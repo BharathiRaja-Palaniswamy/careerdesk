@@ -1,0 +1,25 @@
+/* Approve resume (resume-approval.js): why it changed, new points in green, before and after, the actions. */
+
+.approve-why { padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); }
+.approve-block { margin-top: 16px; display: grid; gap: 8px; }
+.approve-title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.approve-new { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--good-soft); cursor: pointer; }
+.approve-new input { margin-top: 4px; width: 16px; height: 16px; flex: none; }
+.approve-new-body { display: grid; gap: 2px; }
+.approve-new .chip.new-point { justify-self: start; background: var(--good); color: #fff; border-color: transparent; font-weight: 600; }
+.approve-new-text { font-weight: 500; }
+.approve-new-why { font-size: 12px; }
+.approve-diff { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.approve-before { color: var(--faint); text-decoration: line-through; font-size: 13px; }
+.approve-after { font-size: 14px; }
+.approve-actions { margin-top: 18px; display: grid; gap: 8px; }
+.approve-note { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+.small { font-size: 12px; }
+
+/* Reach out first (reach-out.js): the top of a Ready job's popup. */
+.reach-out { display: grid; gap: 8px; padding: 12px 14px; margin-bottom: 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent-soft); }
+.reach-people { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.reach-person { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.reach-person .btn { margin-left: auto; }
+.reach-resume { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.reach-path { font-size: 12px; word-break: break-all; color: var(--muted); }

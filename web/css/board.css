@@ -31,3 +31,4 @@
 .kanban-card[draggable="true"] { cursor: grab; }
 .kanban-card.dragging { opacity: 0.45; }
 .kanban-column.drop-here { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+.window-actions { display: flex; gap: 6px; margin-top: 6px; }

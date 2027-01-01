@@ -16,6 +16,7 @@
 .chip.stretch { background: var(--stretch-soft); border-color: transparent; color: var(--stretch); font-weight: 600; }
 .chip.skip { color: var(--skip); }
 .chip.new { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+.chip.trending { background: #FBE9DC; border-color: transparent; color: #A4471A; font-weight: 600; }
 
 /* Profile */
 .who { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 12px; }

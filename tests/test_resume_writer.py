@@ -26,7 +26,8 @@ def answer(monkeypatch):
         class Messages:
             def create(self, **request):
                 sent.update(request)
-                return SimpleNamespace(content=[SimpleNamespace(type="tool_use", name="write_resume", input=given)],
+                return SimpleNamespace(stop_reason="tool_use",
+                                       content=[SimpleNamespace(type="tool_use", name="write_resume", input=given)],
                                        usage=SimpleNamespace(input_tokens=6000, output_tokens=1500,
                                                              cache_creation_input_tokens=0, cache_read_input_tokens=0))
         monkeypatch.setattr(anthropic, "Anthropic", lambda **kwargs: SimpleNamespace(messages=Messages()))
@@ -71,7 +72,7 @@ def test_without_claude_your_wording_stays():
 def test_one_page_asks_claude_once_and_shows_before_and_after(monkeypatch, tmp_path):
     asked = []
 
-    def word(made, posting, profile):
+    def word(made, posting, profile, note="", gaps=None):
         asked.append(posting)
         return resume_writer.Wording(lines={BOOKING: "Rebuilt the booking experience in React, raising bookings by 12%"},
                                      by="claude")

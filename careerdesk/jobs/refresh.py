@@ -19,6 +19,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from ..trending import feed
 from . import adzuna, guard, hn, remotive, store
 from .discover import MAX_PROBES, discover
 from .fetch import FetchError, get_json
@@ -90,6 +91,7 @@ def refresh(get: Get = get_json, today: date | None = None) -> dict:
 
 def _refresh(get: Get, today: date | None) -> dict:
     day = (today or date.today()).isoformat()
+    trending = feed.refill(date.fromisoformat(day))  # finds trending companies only when none is left (D37)
     budget = guard.Budget(get, len(companies()) + OTHER_REQUESTS)
     failed: list[str] = []
     names, counts = _search(budget, day, failed)
@@ -118,7 +120,8 @@ def _refresh(get: Get, today: date | None) -> dict:
         "adzuna": counts.get("adzuna"),  # None: no key set
         "discovered": added,
         "requests": budget.used,
-        "failed": failed + [f"{name}: {error}" for name, c, error in results if not c],
+        "failed": failed + trending["problems"] + [f"{name}: {error}" for name, c, error in results if not c],
+        "trending": {k: v for k, v in trending.items() if k != "problems"},
     }
     store.save_refresh(report)
     return report

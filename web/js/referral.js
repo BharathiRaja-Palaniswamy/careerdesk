@@ -164,7 +164,7 @@
       description: job.text,  // so Apply can tailor the resume to it
       company_score: 50, company_why: [], rank: job.score, h1b_filings: null, h1b_median: null, warn: null,
     });
-    CD.interested(state.jobs[state.jobs.length - 1]);
+    CD.prepareNow(state.jobs[state.jobs.length - 1]);
     state.contacts[id] = [{ name: person.name, how: RELATIONS[person.relation].toLowerCase(), when: "today" }];
     CD.changed();
     say("them", `Added to Applications: ${job.role} at ${job.company}, with ${person.name} saved as your contact.`);

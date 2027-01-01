@@ -22,7 +22,7 @@ Routes:
   POST /api/tailor, /api/tailor/pdf     your resume tailored to one posting, and its one-page PDF (resume/)
   /api/builder, /api/resumes            the resume generator and your profile resumes, one per title (resume/)
   GET  /api/claude                      Claude on or off, this month's spending, the cap (claude/)
-  /api/review, /api/connections         "I'm interested" queues a job; the review agent gets it ready
+  /api/review, /api/connections         the Applications window (Up next, Proceed) and the review agent
                                         (review/); your LinkedIn connections, from LinkedIn's export
 
 The review agent starts with the app and works in the background, one job at a time.

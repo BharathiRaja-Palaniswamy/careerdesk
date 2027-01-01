@@ -210,5 +210,5 @@ def test_the_thread_hears_once_when_a_queued_job_is_ready():
     assert ready.tell(discord) == 1 and ready.tell(discord) == 0  # once
     path, text = posted[0]
     assert path == f"/channels/{THREAD}/messages"
-    assert text.startswith("Ready: Senior Frontend Engineer, Dashboard at Stripe") and "1 lines reworded" in text
+    assert text.startswith("Ready: Senior Frontend Engineer, Dashboard at Stripe") and "1 lines rewritten in one voice" in text
     assert "Why Stripe?" in text

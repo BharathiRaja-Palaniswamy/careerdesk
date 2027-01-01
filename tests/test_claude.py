@@ -35,8 +35,8 @@ class FakeAnthropic:
     """Stands in for the SDK: returns one tool_use answer and a usage record."""
     calls = 0
 
-    def __init__(self, answer):
-        self.answer = answer
+    def __init__(self, answer, stop_reason="tool_use"):
+        self.answer, self.stop_reason = answer, stop_reason
 
     def __call__(self, **kwargs):
         outer = self
@@ -46,7 +46,7 @@ class FakeAnthropic:
                 FakeAnthropic.calls += 1
                 outer.request = request
                 return SimpleNamespace(
-                    content=[SimpleNamespace(type="tool_use", name=request["tools"][0]["name"], input=outer.answer)],
+                    stop_reason=outer.stop_reason, content=[SimpleNamespace(type="tool_use", name=request["tools"][0]["name"], input=outer.answer)],
                     usage=SimpleNamespace(input_tokens=2000, output_tokens=300, cache_creation_input_tokens=0,
                                           cache_read_input_tokens=0))
         return SimpleNamespace(messages=Messages())
@@ -56,9 +56,9 @@ class FakeAnthropic:
 def claude_on(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
-    def install(answer):
+    def install(answer, stop_reason="tool_use"):
         import anthropic
-        fake = FakeAnthropic(answer)
+        fake = FakeAnthropic(answer, stop_reason)
         monkeypatch.setattr(anthropic, "Anthropic", fake)
         return fake
     return install
@@ -67,6 +67,13 @@ def claude_on(monkeypatch):
 def test_without_a_key_claude_is_off_and_nothing_is_called():
     with pytest.raises(client.Unavailable, match="ANTHROPIC_API_KEY"):
         client.ask("test", "rules", "context", "hi", resume_chat.TOOL)
+
+
+def test_an_answer_cut_off_at_its_length_limit_is_refused_and_still_counted(claude_on):
+    claude_on({"reply": "partial"}, stop_reason="max_tokens")
+    with pytest.raises(client.Unavailable, match="cut off"):
+        client.ask("test", "rules", "context", "hi", resume_chat.TOOL)
+    assert usage.this_month() > 0  # it was billed, so it's recorded
 
 
 def test_a_call_is_recorded_with_its_cost(claude_on):
@@ -117,3 +124,9 @@ def test_the_chat_falls_back_to_the_fixed_commands_without_claude():
 def test_the_status_shows_spending_and_the_cap():
     found = TestClient(app).get("/api/claude").json()
     assert found == {"on": False, "model": "claude-sonnet-5-5", "spent": 0.0, "cap": 5.0}
+
+
+def test_a_known_name_ending_a_sentence_is_still_known():
+    from careerdesk.claude.truth import problems
+    assert problems("I led frontend work at Acme.", "Worked at Acme on the web app") == []
+    assert problems("I led frontend work at Globex.", "Worked at Acme on the web app") == ["“Globex” isn't in your profile"]

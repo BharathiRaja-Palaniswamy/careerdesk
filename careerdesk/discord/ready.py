@@ -20,7 +20,7 @@ def message(entry: review.Entry) -> str:
         return f"{name} couldn't be made ready: {entry.problem} You can Try again from Applications."
     lines = [f"Ready: {name} (fit {job.score})."]
     if entry.worded_by == "claude" and entry.reworded:
-        lines.append(f"Resume tailored: {len(entry.reworded)} lines reworded for the posting, all checked against your profile.")
+        lines.append(f"Resume tailored: {len(entry.reworded)} lines rewritten in one voice, all checked against your profile.")
     else:
         lines.append("Resume tailored: your lines, chosen and ordered for the posting.")
     if entry.gaps:

@@ -1,10 +1,13 @@
-"""The review queue: the jobs you said "I'm interested" to, and how far the review agent has got.
+"""The review queue: the jobs in the Applications window (Up next, review/window.py) or asked for directly, and how
+far the review agent has got.
 
 Kept in SQLite (the same database as the jobs), so the queue survives a restart and the
 Applications board keeps its cards.
 
+    upnext     in the Applications window's Up next, waiting for your Proceed (the agent never touches it)
     queued     waiting for the agent
     preparing  the agent is working on it (Entry.step says which step)
+    approve    prepared, with a customized resume waiting for your approval (approval.py, D40)
     ready      everything is prepared: press Apply when you want
     closed     the posting isn't open any more
     attention  the agent couldn't finish after MAX_TRIES (Entry.problem says why)
@@ -23,7 +26,7 @@ MAX_TRIES = 3
 
 
 class Job(BaseModel):
-    """What the agent needs about the job: sent by the page when you say "I'm interested"."""
+    """What the agent needs about the job: from your Jobs list (Up next, Next in line) or a job you brought."""
 
     job_id: str
     company: str
@@ -51,9 +54,18 @@ class Entry(BaseModel):
     updated: str
     still_open: bool | None = None  # None: couldn't tell (not a Greenhouse, Lever or Ashby job)
     resume: str = ""  # the tailored PDF, a path under storage/review/
+    resume_copy: str = ""  # at Ready: <Company> - <Role>/<Your_Name>_Resume.pdf, the file you attach (apply/folders.py)
     changes: list[str] = []
-    reworded: list[dict[str, str]] = []  # {"before", "after"}: lines Claude reworded for this posting
+    reworded: list[dict[str, str]] = []  # {"before", "after"}: the summary and lines Claude rewrote (one voice)
     worded_by: str = "code"  # "claude" or "code"
+    fits: bool = False  # Claude found your profile resume already fits (no approval needed)
+    fit_reason: str = ""  # why it fits, or what it needed
+    new_lines: list[dict] = []  # new lines on the resume, waiting for your approval: {"company", "text", "answers"}
+    new_skills: list[dict] = []  # new skills, waiting for your approval: {"name", "answers"}
+    wording: dict = {}  # the writer's checked wording, to rebuild the resume with only what you tick (D42)
+    regenerations: int = 0  # how many times you asked for the resume again
+    note: str = ""  # what you asked for on the last Regenerate
+    redo_resume: bool = False  # Regenerate: the agent runs only the resume step again
     asked: list[str] = []
     gaps: list[str] = []
     questions: list[str] = []  # the form's questions your answer bank can't answer
@@ -70,12 +82,12 @@ def _table(db) -> None:
     db.execute("CREATE TABLE IF NOT EXISTS review (job_id TEXT PRIMARY KEY, data TEXT NOT NULL)")
 
 
-def add(job: Job) -> Entry:
-    """Queue `job`, unless it is already in the queue."""
+def add(job: Job, status: str = "queued") -> Entry:
+    """Queue `job` ("queued": for the agent now; "upnext": waiting for your Proceed), unless it is already queued."""
     existing = get(job.job_id)
     if existing:
         return existing
-    entry = Entry(job=job, added=_now(), updated=_now())
+    entry = Entry(job=job, status=status, added=_now(), updated=_now())
     save(entry)
     return entry
 

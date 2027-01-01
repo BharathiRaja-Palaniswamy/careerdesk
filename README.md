@@ -10,8 +10,9 @@ press Submit), and tracks every application on a board, from getting ready to an
   phone; the laptop asks Discord for messages, nothing connects in (`docs/discord.md`).
 - **LinkedIn is never read or automated.** Jobs come from Greenhouse, Lever and Ashby's public APIs, HN
   "Who is hiring?", Remotive and (with a free key) Adzuna.
-- **Claude is optional and capped.** With an Anthropic key, Claude rewords resumes for a posting (every line
-  checked against your profile) and runs the Discord agent, within a monthly cap you set.
+- **Claude is optional and capped.** With an Anthropic key, Claude fits resumes to a posting (a summary for it,
+  every line in one voice and checked against your profile, new points only with your approval), drafts referral
+  messages and runs the Discord agent, within a monthly cap you set.
 
 ## Run it
 
