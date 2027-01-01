@@ -5,7 +5,7 @@ from careerdesk.claude import client
 from careerdesk.profile.store import load_profile
 from careerdesk.referral.draft import draft
 
-WORDS = ("thanks so much for considering this and happy to share more about the work anytime you have a minute " * 6).split()
+WORDS = ("thanks so much for considering this and happy to share more about the work anytime you have a minute " * 6).split()  # noqa
 
 
 def message(extra=""):
@@ -17,7 +17,7 @@ def answering(monkeypatch, note, msg):
 
 
 def ask(posting=""):
-    return draft(load_profile(), "frontend", "Senior Frontend Engineer", "Acme", "Jane Doe", "worked", "", posting)
+    return draft(load_profile(), "frontend", "Senior Frontend Engineer", "Acme", "Jane Doe", posting)
 
 
 def test_a_draft_that_passes_the_checks_is_used(monkeypatch):
@@ -44,3 +44,18 @@ def test_without_claude_the_template_is_used(monkeypatch):
         raise client.Unavailable("Claude is off")
     monkeypatch.setattr(client, "ask", off)
     assert ask().by == "code"
+
+
+
+def test_a_sentence_start_after_a_blank_line_and_a_link_ending_a_sentence_are_fine(monkeypatch):
+    link = next((p.link for p in load_profile().projects if p.link), "")
+    msg = message(f"See {link}.") + "\n\nWould you be open to referring me?" if link else message() + "\n\nWould you refer me?"
+    answering(monkeypatch, "Hi Jane! Applying for Senior Frontend Engineer at Acme. Would you refer me?", msg)
+    assert ask().message == msg  # kept: "Would" starts a line, the period ends the sentence
+
+
+def test_a_message_with_resume_metrics_falls_back_to_the_template(monkeypatch):
+    answering(monkeypatch, "Hi Jane! Applying for Senior Frontend Engineer at Acme. Would you refer me?",
+              message("I cut regressions by 50% last year."))
+    got = ask()
+    assert "50%" not in got.message and got.note.startswith("Hi Jane!")  # the note was kept, the message wasn't

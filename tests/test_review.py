@@ -46,7 +46,7 @@ def test_a_job_is_queued_once_and_prepared_to_ready():
 
     assert agent.work_once()
     entry = client.get("/api/review").json()[0]
-    assert entry["status"] == "ready" and entry["changes"] == ["moved"] and entry["still_open"] is None
+    assert entry["status"] == "waiting" and entry["changes"] == ["moved"] and entry["still_open"] is None  # Priya is there (D45)
     assert entry["known"] == 1 and entry["connections"] == [
         {"group": "Engineering managers", "people": [entry["connections"][0]["people"][0]]}]
     assert entry["connections"][0]["people"][0]["name"] == "Priya Shah"

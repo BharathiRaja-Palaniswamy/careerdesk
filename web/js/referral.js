@@ -3,7 +3,7 @@
 
      1. paste the post (its link on a line of its own, if you have it)   POST /api/referral/read
      2. check the role and company it read, and fix them if needed
-     3. who you know there, and how you know them
+     3. who you know there (everyone is treated as a LinkedIn connection: no "how do you know them")
      4. two drafts to edit and copy: a 300-character connection note    POST /api/referral/draft
         and a longer message; "Add to Applications" puts the job in Applications with this person saved
 
@@ -16,8 +16,6 @@
   const choices = document.getElementById("referral-choices");
   const form = document.getElementById("referral-form");
   const input = document.getElementById("referral-input");
-  const RELATIONS = { worked: "Worked together", studied: "Studied together", met: "Met at an event",
-                      friend: "Friend", cold: "Haven't met yet" };
   const NOTE_LIMIT = 300;
   let step = "post";
   let job = null;  // what /read returned, with your corrections
@@ -119,20 +117,6 @@
     confirmCard();
   }
 
-  function askRelation() {
-    const first = person.name.split(" ")[0];
-    say("them", `How do you know ${first}?`);
-    offer(Object.entries(RELATIONS).map(([key, label]) => [label, () => {
-      say("me", label);
-      person.relation = key;
-      if (key === "friend" || key === "cold") return makeDrafts();
-      step = "where";
-      say("them", key === "met" ? "Where did you meet? (or Skip)" : "Where? For example Northwind (or Skip)");
-      input.placeholder = "Where (optional)";
-      offer([["Skip", () => { person.where = ""; makeDrafts(); }]]);
-    }]));
-  }
-
   function draftBox(label, text, limit) {
     const box = el("div", "draft");
     const area = el("textarea");
@@ -165,7 +149,7 @@
       company_score: 50, company_why: [], rank: job.score, h1b_filings: null, h1b_median: null, warn: null,
     });
     CD.prepareNow(state.jobs[state.jobs.length - 1]);
-    state.contacts[id] = [{ name: person.name, how: RELATIONS[person.relation].toLowerCase(), when: "today" }];
+    state.contacts[id] = [{ name: person.name, how: "LinkedIn connection", when: "today" }];
     CD.changed();
     say("them", `Added to Applications: ${job.role} at ${job.company}, with ${person.name} saved as your contact.`);
   }
@@ -175,7 +159,7 @@
     input.placeholder = "";
     try {
       const made = await post("/api/referral/draft", { track: job.track, role: job.role, company: job.company,
-        name: person.name, relation: person.relation, where: person.where || "" });
+        name: person.name, job_id: "" });
       say("them", "Here are two drafts. Edit them, copy one, and send it yourself on LinkedIn.");
       const box = el("div", "drafts");
       box.append(draftBox("Connection note (if you're not connected yet)", made.note, NOTE_LIMIT),
@@ -196,8 +180,7 @@
     if (!text) return;
     input.value = "";
     if (step === "post") readPost(text);
-    else if (step === "name") { choices.replaceChildren(); say("me", text); person.name = text.slice(0, 80); step = "relation"; askRelation(); }
-    else if (step === "where") { say("me", text); choices.replaceChildren(); person.where = text.slice(0, 80); makeDrafts(); }
+    else if (step === "name") { choices.replaceChildren(); say("me", text); person.name = text.slice(0, 80); makeDrafts(); }
   });
 
   start();

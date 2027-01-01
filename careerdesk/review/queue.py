@@ -8,6 +8,7 @@ Applications board keeps its cards.
     queued     waiting for the agent
     preparing  the agent is working on it (Entry.step says which step)
     approve    prepared, with a customized resume waiting for your approval (approval.py, D40)
+    waiting    resume ready; you reach out to a connection there first (reach.py, D45); 24 hours after you send
     ready      everything is prepared: press Apply when you want
     closed     the posting isn't open any more
     attention  the agent couldn't finish after MAX_TRIES (Entry.problem says why)
@@ -55,6 +56,8 @@ class Entry(BaseModel):
     still_open: bool | None = None  # None: couldn't tell (not a Greenhouse, Lever or Ashby job)
     resume: str = ""  # the tailored PDF, a path under storage/review/
     base_note: str = ""  # which resume it started from: your saved one for the title, or your whole profile (D32)
+    reached_to: str = ""  # who you messaged while it waited on a connection (D45)
+    reached_out: str = ""  # when: "2027-01-01T15:05"; 24 hours later it's Ready to apply
     resume_copy: str = ""  # at Ready: <Company> - <Role>/<Your_Name>_Resume.pdf, the file you attach (apply/folders.py)
     changes: list[str] = []
     reworded: list[dict[str, str]] = []  # {"before", "after"}: the summary and lines Claude rewrote (one voice)

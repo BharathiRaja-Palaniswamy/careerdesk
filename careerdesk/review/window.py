@@ -22,7 +22,7 @@ CAP = 10
 PER_COMPANY = 2
 PER_TRACK = 2
 TRACKS = ("frontend", "fullstack", "ai")
-WINDOW_STATUSES = {"upnext", "queued", "preparing", "approve", "ready", "attention"}
+WINDOW_STATUSES = {"upnext", "queued", "preparing", "approve", "waiting", "ready", "attention"}
 
 
 def in_window() -> list[queue.Job]:

@@ -6,6 +6,7 @@
      Up next         picked for you from Jobs: Proceed (the agent starts) or Ignore (Not interested)
      Getting ready   the review agent is preparing it (a red "Needs attention" when it couldn't finish)
      Approve resume  Claude customized the resume: review what changed and was added, Approve or Regenerate
+     Waiting on connection  you have connections there: reach out, press I sent it, Ready 24 hours later (D45)
      Ready to apply  resume tailored, form read, people found (or Not now)
      Applying        the form was opened; waiting for you to press Submit there
      Applied · Interview · Offer   as things happen
@@ -19,7 +20,8 @@
   const { el, state } = CD;
   const root = document.getElementById("kanban");
   const COLUMNS = [
-    ["upnext", "Up next"], ["getting", "Getting ready"], ["approve", "Approve resume"], ["ready", "Ready to apply"], ["filling", "Applying"],
+    ["upnext", "Up next"], ["getting", "Getting ready"], ["approve", "Approve resume"], ["waiting", "Waiting on connection"],
+    ["ready", "Ready to apply"], ["filling", "Applying"],
     ["applied", "Applied"], ["interview", "Interview"], ["offer", "Offer"], ["closed", "Closed"],
   ];
   const NEXT = { filling: ["applied", "I submitted it"], applied: ["interview", "Got an interview"],
@@ -36,7 +38,7 @@
       if (!seen || a.started > seen.started) apps.set(a.jobId, a);
     });
     const fromReview = state.review.filter((e) => !apps.has(e.job.job_id)).map((e) => ({
-      column: { upnext: "upnext", approve: "approve", ready: "ready", closed: "closed" }[e.status] || "getting",
+      column: { upnext: "upnext", approve: "approve", waiting: "waiting", ready: "ready", closed: "closed" }[e.status] || "getting",
       job: e.job, entry: e, when: e.added }));
     const fromApps = [...apps.values()].map((a) => {
       const entry = state.review.find((e) => e.job.job_id === a.jobId);
@@ -52,6 +54,7 @@
     if (e.status === "preparing") return `${e.step}…`;
     if (e.status === "queued") return "Waiting for the review agent";
     if (e.status === "approve") return `${e.new_lines.length + e.new_skills.length} new points, ${e.reworded.length} reworded: open to review`;
+    if (e.status === "waiting") return CD.reachStatus(e) || "Reach out, then press I sent it";
     if (e.status === "ready" && e.fits) return "Resume fits as it is";
     if (e.status === "upnext") return [CD.places(e.job.location), e.job.score ? `fit ${e.job.score}` : ""].filter(Boolean).join(" · ");
     return [CD.places(e.job.location), e.job.score ? `fit ${e.job.score}` : ""].filter(Boolean).join(" · ");

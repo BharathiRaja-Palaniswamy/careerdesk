@@ -41,7 +41,8 @@ def problems(text: str, source: str) -> list[str]:
     for tech in TECH:
         if re.search(rf"(?<![\w+#]){re.escape(tech)}(?![\w+#])", text) and tech.lower() not in lower_source:
             found.append(f"{tech} isn't in your profile")
-    words = re.findall(r"(?<![.!?]\s)(?<!^)\b[A-Z][A-Za-z0-9.+#-]{2,}", text)
+    # a capitalized word starting a sentence or a line ("Would you…" after a blank line) isn't a name
+    words = re.findall(r"(?<![.!?]\s)(?<!^)\b[A-Z][A-Za-z0-9.+#-]{2,}", re.sub(r"([.!?])\s+", r"\1 ", text), re.M)
     parts = {part.rstrip(".") for word in words for part in word.split("-")  # "Acme." ends a sentence: "Acme"
              if part[:1].isupper() and len(part.rstrip(".")) > 2}
     for name in sorted(parts):

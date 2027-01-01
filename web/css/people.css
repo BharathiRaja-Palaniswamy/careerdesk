@@ -18,8 +18,6 @@
 .person-line .muted { flex: 1 1 200px; font-size: 13px; }
 .btn.small { padding: 3px 10px; font-size: 13px; }
 .drafter { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--paper); }
-.drafter-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.drafter-controls input { flex: 1 1 180px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; }
 .drafter textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; }
 .reach { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); margin: auto; padding: 0; border: 0;
   border-radius: var(--radius); box-shadow: 0 20px 60px rgba(23, 32, 46, 0.3); }

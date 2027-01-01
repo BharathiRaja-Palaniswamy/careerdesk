@@ -33,7 +33,7 @@ from ..referral.link import Unreadable, from_link
 from ..resume.base import saved_base
 from ..resume.onepage import one_page
 from ..resume.writer import Wording, write
-from . import queue
+from . import queue, reach
 from .interview import process as interview_process
 
 _wake = threading.Event()
@@ -94,8 +94,10 @@ def prepare(entry: queue.Entry) -> queue.Entry:
 
 
 def _ready(entry: queue.Entry) -> queue.Entry:
-    """A job that is Ready gets its resume saved as the file you attach and Apply sends (D41)."""
+    """A prepared job waits on a connection when you have one there, else is Ready (D45); either way its resume is
+    saved as the file you attach and Apply sends (D41)."""
     if entry.status == "ready":
+        entry.status = reach.after_prepared(entry)
         job = entry.job
         entry.resume_copy = folders.resume_copy(entry.resume, job.company, job.role, load_profile().name)
     return entry

@@ -3,7 +3,7 @@
     POST /api/referral/read   {"text", "url"}  the pasted post, or a pasted job link (link.py): role,
                                                company, fit. A Greenhouse, Lever or Ashby link is read through
                                                its public API; a LinkedIn link is never opened (400, with why)
-    POST /api/referral/draft  {"track", "role", "company", "name", "relation", "where", "job_id"?}  the two drafts
+    POST /api/referral/draft  {"track", "role", "company", "name", "job_id"?}  the two drafts
                                                (Claude's, checked, or the template); job_id adds the posting
 """
 
@@ -14,7 +14,7 @@ from ..profile.model import Track
 from ..profile.store import load_profile
 from ..jobs import store as jobs_store
 from ..jobs.fetch import FetchError
-from .draft import Draft, Relation, draft
+from .draft import Draft, draft
 from ..jobs.brought import resolve
 from .link import Unreadable
 from .read import MAX_TEXT, Read, read
@@ -32,8 +32,6 @@ class Ask(BaseModel):
     role: str = Field(min_length=1, max_length=120)
     company: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=80)
-    relation: Relation
-    where: str = Field(default="", max_length=80)
     job_id: str = Field(default="", max_length=200)  # a found job: its posting helps pick what to mention
 
 
@@ -52,4 +50,4 @@ def read_post(body: Pasted) -> Read:
 def draft_request(body: Ask) -> Draft:
     found = jobs_store.posting(body.job_id) if body.job_id else None
     return draft(load_profile(), body.track, body.role.strip(), body.company.strip(), body.name.strip(),
-                 body.relation, body.where.strip(), f"{found.title}\n{found.description}" if found else "")
+                 f"{found.title}\n{found.description}" if found else "")

@@ -3,61 +3,40 @@
    Groups come from the server, most useful first (careerdesk/review/connections.py):
    Recruiting, Engineering managers, Engineers in your track, Other engineers, Everyone else.
    A name opens their LinkedIn profile in a new tab: you open it, CareerDesk never does.
-   "Draft message" drafts a referral request right in the card (POST /api/referral/draft),
+   "Draft message" drafts a referral request right in the card, at once (POST /api/referral/draft),
    for you to copy and send on LinkedIn yourself. Knowing no one there, "Find people to reach"
    opens ReachPeople: who to look for, and LinkedIn searches you open yourself. */
 
 (() => {
   const { el } = CD;
   const SHOWN = 8;  // people shown per group before "Show all"
-  const RELATIONS = { connection: "LinkedIn connection", worked: "Worked together", studied: "Studied together",
-                      met: "Met at an event", friend: "Friend" };
 
-  /** A referral draft for `person`, in `holder` (POST /api/referral/draft: Claude's, checked, or the template).
-      `options.profileLink`: also offer their LinkedIn profile link (the People tab; "Reach out first" doesn't). */
-  function draftFor(job, person, holder, options = { profileLink: true }) {
-    const box = el("div", "drafter");
-    const relation = el("select", "reason");
-    Object.entries(RELATIONS).forEach(([key, label]) => {
-      const option = el("option", "", label);
-      option.value = key;
-      relation.append(option);
+  /** A referral draft for `person`, written into `holder` right away (POST /api/referral/draft: Claude's, checked, or
+      the template). The button that called it drafts again when clicked again. `options.profileLink`: also offer
+      their LinkedIn profile link (the People tab; "Reach out first" doesn't). */
+  async function draftFor(job, person, holder, options = { profileLink: true }) {
+    const out = el("div", "drafter draft");
+    out.append(el("p", "muted", `Drafting a message for ${person.name.split(" ")[0]}…`));
+    holder.replaceChildren(out);
+    const response = await fetch("/api/referral/draft", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ track: job.track, role: job.role, company: job.company, name: person.name,
+                             job_id: job.job_id || "" }) }).catch(() => null);
+    if (!response || !response.ok) { out.replaceChildren(el("p", "warn", "Couldn't draft it. Try again.")); return; }
+    const made = await response.json();
+    const text = el("textarea");
+    text.rows = 9;
+    text.value = made.message;
+    const count = el("span", "muted", `${made.message.length} characters`);
+    text.addEventListener("input", () => { count.textContent = `${text.value.length} characters`; });
+    const copy = el("button", "btn ghost", "Copy message");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(text.value); copy.textContent = "Copied"; } catch { copy.textContent = "Select and copy"; }
     });
-    relation.setAttribute("aria-label", `How you know ${person.name}`);
-    const where = el("input");
-    where.placeholder = "Where (optional), e.g. Northwind";
-    where.maxLength = 80;
-    const go = el("button", "btn ghost", "Draft");
-    go.type = "button";
-    const out = el("div", "draft");
-    go.addEventListener("click", async () => {
-      go.disabled = true;
-      const response = await fetch("/api/referral/draft", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ track: job.track, role: job.role, company: job.company, name: person.name,
-                               job_id: job.job_id || "",
-                               relation: relation.value, where: relation.value === "connection" || relation.value === "friend" ? "" : where.value.trim() }) });
-      go.disabled = false;
-      if (!response.ok) { out.replaceChildren(el("p", "warn", "Couldn't draft it. Try again.")); return; }
-      const made = await response.json();
-      const text = el("textarea");
-      text.rows = 9;
-      text.value = made.message;
-      const count = el("span", "muted", `${made.message.length} characters`);
-      text.addEventListener("input", () => { count.textContent = `${text.value.length} characters`; });
-      const copy = el("button", "btn ghost", "Copy");
-      copy.type = "button";
-      copy.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(text.value); copy.textContent = "Copied"; } catch { copy.textContent = "Select and copy"; }
-      });
-      const row = el("div", "actions");
-      row.append(copy, count);
-      if (options.profileLink && person.url) row.append(profileLink(person, "Open their LinkedIn to send"));
-      out.replaceChildren(text, row);
-    });
-    const controls = el("div", "drafter-controls");
-    controls.append(relation, where, go);
-    box.append(controls, out);
-    holder.replaceChildren(box);
+    const row = el("div", "actions");
+    row.append(copy, count);
+    if (options.profileLink && person.url) row.append(profileLink(person, "Open their LinkedIn to send"));
+    out.replaceChildren(text, row);
   }
 
   CD.draftReferral = draftFor;

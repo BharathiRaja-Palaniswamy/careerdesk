@@ -15,7 +15,7 @@ from ..profile import edits
 from ..profile.store import load_profile, save_profile
 from ..resume.additions import Added, NewSkill
 from ..resume.writer import Wording
-from . import agent, queue
+from . import agent, queue, reach
 
 MAX_REGENERATIONS = 3
 
@@ -57,7 +57,7 @@ def approve(job_id: str, lines: list[int] | None = None, skills: list[str] | Non
             save_profile(edits.apply(profile, changes))
         except edits.EditError as reason:
             raise Refused(f"Couldn't add it to your profile: {reason}")
-    entry.status = "ready"
+    entry.status = reach.after_prepared(entry)  # waiting on a connection, or Ready (D45)
     entry.resume_copy = folders.resume_copy(entry.resume, entry.job.company, entry.job.role, load_profile().name)
     queue.save(entry)
     return entry

@@ -28,32 +28,28 @@ def test_a_link_is_kept_only_when_it_is_https_and_never_fetched(requests_made):
     assert requests_made == []
 
 
-def test_the_note_fits_linkedins_limit_and_the_message_uses_a_real_resume_line():
+def test_the_drafts_are_warm_short_and_follow_the_shape():
     profile = load_profile()
-    made = draft(profile, "frontend", "Senior Frontend Engineer", "Acme", "Priya Shah", "worked", "Contoso Shop")
-    assert len(made.note) <= NOTE_LIMIT
-    assert made.note.startswith("Hi Priya! It's been a while since we worked together at Contoso Shop.")
-    assert "I'm a Senior Software Engineer at Northwind" in made.message
-    assert "rebuilt the booking flow in React" in made.message  # the frontend version's first line, from the resume
+    made = draft(profile, "frontend", "Senior Frontend Engineer", "Acme", "Priya Shah")
+    assert len(made.note) <= NOTE_LIMIT and made.note.startswith("Hi Priya, hope you're doing well!")
+    assert "I'm a Senior Software Engineer at Northwind" in made.message  # the one-line intro
+    assert "I'm interested in the Senior Frontend Engineer role at Acme" in made.message  # this role
+    assert "building customer-facing frontend products" in made.message  # the fit, high level
+    assert "rebuilt the booking flow" not in made.message and "%" not in made.message  # no resume lines or metrics
     assert made.message.endswith("Alex")
 
 
 def test_a_long_name_still_keeps_the_note_under_the_limit():
     made = draft(load_profile(), "ai", "Staff AI Product Engineer, Agents Platform" * 3, "A Very Long Company Name Inc",
-                 "Alexandria", "met", "the AI Engineer World's Fair in San Francisco")
+                 "Alexandria")
     assert len(made.note) <= NOTE_LIMIT
-
-
-def test_a_cold_contact_is_asked_more_gently():
-    made = draft(load_profile(), "ai", "AI Engineer", "Acme", "Sam", "cold", "")
-    assert "I hope you don't mind me reaching out." in made.note and "quick chat" in made.note
 
 
 def test_the_routes_read_and_draft():
     found = client.post("/api/referral/read", json={"text": POST}).json()
     made = client.post("/api/referral/draft", json={**{k: found[k] for k in ("track", "role", "company")},
-                                                    "name": "Priya", "relation": "friend"}).json()
-    assert made["note"].startswith("Hi Priya! Hope you're doing well!")
+                                                    "name": "Priya"}).json()
+    assert made["note"].startswith("Hi Priya, hope you're doing well!")
     assert client.post("/api/referral/read", json={"text": "short"}).status_code == 400
 
 
@@ -112,5 +108,5 @@ def test_a_job_embedded_in_a_company_site_is_read_from_its_board_not_the_site():
 
 
 def test_a_linkedin_connection_gets_a_plain_friendly_opening():
-    made = draft(load_profile(), "frontend", "Senior Frontend Engineer", "Acme", "Priya Shah", "connection", "")
+    made = draft(load_profile(), "frontend", "Senior Frontend Engineer", "Acme", "Priya Shah")
     assert made.message.startswith("Hi Priya,\n\nHope you're doing well!")

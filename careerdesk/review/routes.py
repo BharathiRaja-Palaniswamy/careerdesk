@@ -10,6 +10,8 @@
     POST   /api/review/{job_id}/approve  {"lines", "skills"}: what you ticked stays on the resume and joins your
                                          profile (D40, D42); unticked comes off (the resume is rebuilt, no Claude)
     POST   /api/review/{job_id}/regenerate  {"note"}: Claude writes the resume again, following your note
+    POST   /api/review/{job_id}/sent     {"name"}: you messaged a connection; Ready to apply 24 hours later (D45)
+    POST   /api/review/{job_id}/apply-now  skip the wait on a connection: Ready to apply now
     DELETE /api/review/{job_id}       take the job out of the queue (after you applied, or a closed one)
     POST   /api/review/{job_id}/retry try again after "attention"
     GET    /api/review/{job_id}/resume  the tailored one-page resume the agent made
@@ -17,7 +19,7 @@
     GET    /api/connections           how many connections are imported
 """
 
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -26,7 +28,7 @@ from pydantic import BaseModel, Field
 
 from ..profile.store import load_profile
 from ..resume.rules import file_name
-from . import agent, approval, connections, queue, window
+from . import agent, approval, connections, queue, reach, window
 
 router = APIRouter(prefix="/api")
 
@@ -49,6 +51,7 @@ def next_in_line(job: queue.Job) -> queue.Entry:
 
 @router.get("/review")
 def review() -> list[queue.Entry]:
+    reach.release_due(datetime.now())  # 24 hours after you reached out: Ready to apply
     window.fill(date.today())
     found = queue.entries()
     for entry in found:
@@ -93,6 +96,26 @@ def regenerate(job_id: str, body: Note) -> queue.Entry:
     try:
         return approval.regenerate(job_id, body.note)
     except approval.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
+
+
+class Sent(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+@router.post("/review/{job_id}/sent")
+def sent(job_id: str, body: Sent) -> queue.Entry:
+    try:
+        return reach.sent(job_id, body.name, datetime.now())
+    except reach.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
+
+
+@router.post("/review/{job_id}/apply-now")
+def apply_now(job_id: str) -> queue.Entry:
+    try:
+        return reach.apply_now(job_id)
+    except reach.Refused as reason:
         raise HTTPException(status_code=409, detail=str(reason))
 
 

@@ -4,7 +4,8 @@
      Up next           Proceed / Ignore
      Getting ready     the review agent's step, or why it needs your attention (Try again)
      Approve resume    what Claude changed and added, Approve / Regenerate (resume-approval.js, D40)
-     Ready to apply    Reach out first (reach-out.js), whether the resume fit as is, then Application · Resume ·
+     Waiting on conn.  Reach out first: drafts, I sent it, Apply now (reach-out.js, D45)
+     Ready to apply    who you reached out to, whether the resume fit as is, then Application · Resume ·
                        People · Interview (review-tabs.js), and Apply / Not now
      Applying          what Apply filled and left, the resume sent, and "I submitted it"
      Applied and on    the dates, the resume sent, and the next step (interview, offer) or Close
@@ -88,11 +89,12 @@
     if (working[id]) nodes.push(el("p", "warn", working[id].error));
     if (entry.status === "upnext") return [el("p", "muted", "Up next: Proceed to have the review agent prepare it."), CD.window.buttons(entry)];
     if (entry.status === "approve") return CD.resumeApproval(entry);
+    if (entry.status === "waiting") return [CD.reachOut(entry)];  // Waiting on connection (reach-out.js, D45)
     if (entry.status === "queued" || entry.status === "preparing") {
       return [el("p", "muted", entry.status === "preparing" ? `${entry.step}…` : "Waiting for the review agent…")];
     }
     if (entry.status === "attention") nodes.push(el("p", "warn", entry.problem));
-    if (entry.status === "ready") nodes.push(CD.reachOut(entry));  // Reach out first (reach-out.js, D41)
+    if (entry.status === "ready" && entry.reached_to) nodes.push(el("p", "muted small", `You reached out to ${entry.reached_to}.`));
     if (entry.status === "ready" && entry.fits) nodes.push(el("p", "approve-why", `Your resume fits as it is: ${entry.fit_reason}`));
     if (entry.status === "ready" && entry.base_note) nodes.push(el("p", "muted small", entry.base_note));
     const actions = el("div", "actions");
