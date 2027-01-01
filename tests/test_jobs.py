@@ -110,7 +110,7 @@ def test_where_the_role_may_be(location, setup, country, expected):
     ({"title": "Frontend Engineer II"}, "Below senior"),
     ({"title": "Software Engineer, Early Career (AI)"}, "Below senior"),
     ({"title": "Senior Machine Learning Engineer, Ads Ranking"}, "modeling"),
-    ({"posted": "2026-11-01"}, "Posted more than"),
+    ({"posted": "2026-10-20"}, "Posted more than 30 days"),
 ])
 def test_a_rule_hides_a_role_with_the_reason(change, reason):
     assert reason in hidden_reason(posting(**change), TODAY, needs_sponsorship=True)
@@ -231,3 +231,12 @@ def test_the_jobs_order_is_trending_then_starred_then_frontend_then_newest_then_
              card("hot", days=30, score=60, trending=True), card("new-fe", track="frontend", days=0, score=70),
              card("new-fe-better", track="frontend", days=0, score=90)]
     assert [c.id for c in ordered(cards, starred={"starry"})] == ["hot", "star", "new-fe-better", "new-fe", "old-fe", "fs"]
+
+
+
+def test_a_role_up_to_30_days_old_counts_and_the_newest_at_a_company_is_the_card():
+    assert hidden_reason(posting(posted="2026-11-02"), TODAY, needs_sponsorship=True) == ""  # 20 days old: kept (D44)
+    older = posting(key="old", title="Senior Frontend Engineer, Checkout", posted="2026-11-05", description=FRONTEND_TEXT + " Rust")
+    newer = posting(key="new", title="Senior Frontend Engineer, Growth", posted="2026-11-20")
+    cards = {c.id: c for c in jobs([(older, "frontend", "2026-11-05"), (newer, "frontend", "2026-11-20")], load_profile(), TODAY)}
+    assert not cards["new"].folded and cards["new"].similar == 1 and cards["old"].folded  # newest leads, whatever its fit

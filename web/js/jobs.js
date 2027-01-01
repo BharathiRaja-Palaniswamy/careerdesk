@@ -11,7 +11,7 @@
      not interested        "Not interested" hides a job, for good (saved on the server)
      already acted on      jobs you're interested in or applied to leave this list: they live in Applications
    Hidden jobs are in the Hidden tab with the reason. Jobs hidden only for being older than
-   a week are counted there, not listed: they are just stale.
+   30 days are counted there, not listed: they are just stale.
    Order: as the server sends it (careerdesk/jobs/order.py, D38): trending first, then starred companies, then
    Frontend, then the rest; newest first, then the better fit. Each card is drawn by jobcard.js. */
 
@@ -97,11 +97,11 @@
     const stale = hidden.filter((j) => j.skip_reason.startsWith(STALE));
     const listed = hidden.filter((j) => !j.skip_reason.startsWith(STALE));
     const today = more ? listed : listed.slice(0, DAILY_CAP * 3);
-    const note = el("p", "muted", `${stale.length} more are only older than two weeks, so they aren't listed.`);
+    const note = el("p", "muted", `${stale.length} more are only older than 30 days, so they aren't listed.`);
     return [note, ...capped(today.map(CD.jobCard), listed.length)];
   }
 
-  /** Why the list is empty: usually that the last refresh is old, so every role in it is past two weeks. */
+  /** Why the list is empty: usually that the last refresh is old, so every role in it is past 30 days. */
   function emptyNote() {
     if (!refreshed) return "No jobs yet. Press Refresh to read the companies' job boards.";
     const days = Math.floor((Date.now() - new Date(String(refreshed.at).replace(" ", "T"))) / 86400000);

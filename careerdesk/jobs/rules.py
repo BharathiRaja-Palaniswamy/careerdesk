@@ -64,7 +64,7 @@ STAFF = re.compile(r"(?<!technical )\b(staff|principal)\b", re.I)  # "Member of 
 ML_MODELING = re.compile(r"\b(machine learning|ml)\b", re.I)
 PRODUCT_AI = re.compile(r"\b(llms?|genai|gen ai|generative|applied ai|agents?|ai product)\b", re.I)
 US = re.compile(r"\b(us|u\.s\.?|usa|united states|north america|americas)\b", re.I)
-POSTED_WITHIN_DAYS = 14  # two weeks: 7 days left too few roles for 30 applications a week
+POSTED_WITHIN_DAYS = 30  # D44: up to 30 days; at a company with several fitting roles, the newest comes first
 
 
 def track(posting: Posting) -> str:

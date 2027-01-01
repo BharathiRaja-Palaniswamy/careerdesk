@@ -104,3 +104,25 @@ WRITER_TOOL = {
         "required": ["fits", "reason", "summary", "lines", "new_lines"],
     },
 }
+
+# The resume generator's step 2 (D43, polish.py): a summary for a title, and a one-voice polish of your lines.
+TITLE_SUMMARY_RULES = """You write the summary at the top of a job seeker's resume for one job title, through the
+write_summary tool. One or two sentences, in the same voice as a resume (no "I"), from the profile's facts only:
+never add a number, a tool, a technology, an employer, a product or a result that isn't in the profile. Lead with
+what makes them a strong fit for the title. Plain words, no buzzwords."""
+
+SUMMARY_TOOL = {"name": "write_summary", "description": "The resume summary for the title.",
+                "input_schema": {"type": "object", "required": ["summary"],
+                                 "properties": {"summary": {"type": "string"}}}}
+
+POLISH_RULES = """You polish a job seeker's resume lines so they read in one voice, through the polish_lines tool.
+For each line given: start with a strong verb; past tense for past roles, present tense for the current role;
+similar length and sentence shape across lines; plain words, no "I", no buzzwords. Keep each line's meaning and
+every number. Never add a number, a percentage, a tool, a technology, an employer, a product, a title or a result
+that isn't in that line or the profile. One line back per line given, with its id; a line that already reads well
+comes back unchanged."""
+
+POLISH_TOOL = {"name": "polish_lines", "description": "Each line, polished (or unchanged), by its id.",
+               "input_schema": {"type": "object", "required": ["lines"], "properties": {"lines": {
+                   "type": "array", "items": {"type": "object", "required": ["id", "text"], "properties": {
+                       "id": {"type": "string"}, "text": {"type": "string"}}}}}}}

@@ -48,6 +48,7 @@ from .referral.routes import router as referral_routes
 from .discord import inbox as discord_inbox
 from .review import agent as review_agent
 from .resume.generator_routes import router as generator_routes
+from .resume.polish_routes import router as polish_routes
 from .resume.tailor_routes import router as tailor_routes
 from .review.routes import router as review_routes
 
@@ -72,6 +73,7 @@ app.include_router(tailor_routes)
 app.include_router(review_routes)
 app.include_router(claude_routes)
 app.include_router(generator_routes)
+app.include_router(polish_routes)
 app.mount("/web", StaticFiles(directory=WEB), name="web")
 
 

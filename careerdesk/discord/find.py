@@ -12,6 +12,7 @@ Each role shown gets an id in the thread (matches.py), for `queue`.
 """
 
 import re
+from datetime import date
 
 from ..jobs import discover, refresh, rules
 from ..jobs.fetch import FetchError
@@ -58,6 +59,14 @@ def line(match: matches.Match) -> str:
     return f"{match.id} · {p.title} · {p.location or 'location not given'} · fit {match.score}{rule}"
 
 
+def _days_old(posting, today) -> int:
+    """How long ago a role was posted; one with no date sorts last."""
+    try:
+        return (today - date.fromisoformat(posting.posted)).days
+    except (TypeError, ValueError):
+        return 10_000
+
+
 def find_roles(session: Session, company: str, title: str = "", place: str = "", include_rule_breakers: bool = False) -> str:
     found = board(company, session.get)
     if not found:
@@ -75,7 +84,7 @@ def find_roles(session: Session, company: str, title: str = "", place: str = "",
     if place:
         yours = [p for p in yours if _in_place(place, p)]
     scored = [(p, rules.track(p), fit(p, rules.track(p), profile).score, rules.hidden_reason(p, session.today, profile.preferences.needs_sponsorship)) for p in yours]
-    passing = sorted((s for s in scored if not s[3]), key=lambda s: -s[2])
+    passing = sorted((s for s in scored if not s[3]), key=lambda s: (_days_old(s[0], session.today), -s[2]))  # D44
     hidden = [s for s in scored if s[3]]
     if title:  # a role you named: the closest titles first, and shown even when it breaks a rule (marked)
         shown = sorted(scored, key=lambda s: (-_title_match(title, s[0].title), bool(s[3]), -s[2]))[:MAX_SHOWN]

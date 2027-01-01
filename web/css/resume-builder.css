@@ -17,3 +17,8 @@
 @media (max-width: 720px) {
   .builder-custom { flex-wrap: wrap; }
 }
+.builder-summary { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+.add-point { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.add-point input { flex: 1; min-width: 220px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.polish-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.builder-polish-out { display: grid; gap: 8px; margin-top: 8px; }

@@ -4,9 +4,10 @@
                    saved resume (saved.py) come first and are ticked, or else the ones code would choose for
                    the title (the same one-page choice tailoring makes: choose.py and
                    onepage.py, in your own wording), the rest follow, unticked, in your order
-    build(choice)  the resume from what you ticked, in your order. Every line must be one of your profile's
-                   lines, word for word; anything else is refused (BuildError). Claude's rewording and your own
-                   new points come next, through checks of their own.
+    build(choice)  the resume from what you ticked, in your order, with the title's summary when it has one.
+                   Every line must be one of your profile's lines, word for word; anything else is refused
+                   (BuildError). Polishing lines and adding your own points change your profile first (D43,
+                   polish.py), so the lines stay your profile's.
 
 A title is a resume, not a track: Product Engineer uses the Full-stack track's matching and summary.
 """
@@ -58,6 +59,7 @@ class Chosen(BaseModel):
 class Choice(BaseModel):
     title: str = Field(min_length=1, max_length=80)
     track: Track
+    summary: str = Field(default="", max_length=400)  # the title's summary (D43); "" uses your track's summary
     skills: list[str] = Field(max_length=40)
     parts: list[Chosen] = Field(max_length=30)
 
@@ -96,8 +98,8 @@ def draft(profile: Profile, title: str, track: Track, kept: Choice | None = None
               for i, p in enumerate(profile.projects)]
     yours = [s.name for s in profile.skills]
     skills = [s for s in picks.skills if s in yours] + [s for s in yours if s not in picks.skills]
-    return Draft(title=title, track=track, track_name=TRACK_NAMES[track], summary=profile.summaries[track],
-                 skills=skills, chosen_skills=[s for s in picks.skills if s in yours], parts=parts)
+    return Draft(title=title, track=track, track_name=TRACK_NAMES[track],
+                 summary=(kept.summary if kept and kept.summary else profile.summaries[track]), skills=skills, chosen_skills=[s for s in picks.skills if s in yours], parts=parts)
 
 
 def build(profile: Profile, choice: Choice) -> Version:
@@ -121,5 +123,6 @@ def build(profile: Profile, choice: Choice) -> Version:
     if not jobs:
         raise BuildError("Tick at least one line from a job.")
     return base.model_copy(update={"title": choice.title, "skills": choice.skills,  # jobs stay newest first
+                                   "summary": choice.summary.strip() or base.summary,
                                    "jobs": [j for _, j in sorted(jobs, key=lambda x: x[0])],
                                    "projects": [p for _, p in sorted(projects, key=lambda x: x[0])]})

@@ -4,8 +4,9 @@
    POST /api/builder/save   build it and keep it (resume-list.js shows it, to preview and download)
 
    1. pick a title: Frontend, Full Stack, Product or AI Engineer, or type your own (and say its kind)
-   2. tick and order skills and points (builder-points.js)
-   3. Save resume: a note when it runs over one page
+   2. the summary for the title, yours to edit or have Claude write (builder-polish.js, D43)
+   3. tick and order skills and points, add your own (builder-points.js); polish them into one voice
+   4. Save resume: a note when it runs over one page
 
    CD.resumeBuilder.open(title, track) starts it on a title (Edit or Rebuild on a resume card). */
 
@@ -87,7 +88,7 @@
     draw();
     try {
       const kept = await (await post("/api/builder/save", {
-        title: draft.title, track: draft.track, skills: draft.skills.filter((s) => skills.has(s)),
+        title: draft.title, track: draft.track, summary: draft.summary, skills: draft.skills.filter((s) => skills.has(s)),
         parts: draft.parts.map((p) => ({ kind: p.kind, index: p.index, lines: p.lines.filter((l) => l.picked).map((l) => l.text) })),
       })).json();
       note = kept.pages > 1 ? `Saved, but it runs to ${kept.pages} pages: untick a few points and save again.`
@@ -105,14 +106,13 @@
     if (loading) {
       parts.push(el("p", "muted", `Loading ${loading}…`));
     } else if (draft) {
-      const summary = el("section", "card");
-      summary.append(el("p", "label", `Summary (your ${draft.track_name} summary)`), el("p", "", draft.summary));
       const build = el("button", "btn", "Save resume");
       build.type = "button";
       build.addEventListener("click", () => saveResume(build));
       const actions = el("div", "actions builder-actions");
       actions.append(build, el("p", "muted", note));
-      parts.push(summary, skillChips(), ...draft.parts.map((p) => CD.builderPart(p, draw)), actions);
+      parts.push(CD.builderSummary(draft), skillChips(), ...draft.parts.map((p) => CD.builderPart(p, draw, draft.track)),
+        CD.builderPolish(draft, draw), actions);
     } else if (note) {
       parts.push(el("p", "warn", note));
     } else {

@@ -6,7 +6,7 @@
     checked   your rules (rules.hidden_reason): a role that breaks one is sent with the reason
     scored    the fit score and its reasons (score.fit), from your profile as it is now
     weighed   the company's weight (company.py) and the rank: 70% fit, 30% company
-    folded    of several shown roles at one company in one track, the best is the card
+    folded    of several shown roles at one company in one track, the most recent is the card (D44)
               and the rest are counted on it ("+N similar") and marked folded
     trending  a role at a trending company carries its label and why now; Trending decides what that means
               (careerdesk/trending/labels.py), including that the age rule doesn't apply to it
@@ -147,7 +147,8 @@ def jobs(kept: list[tuple[Posting, str, str]], profile: Profile, today: date,
             new=(today - date.fromisoformat(first_seen)).days < NEW_DAYS, dismissed=posting.key in (dismissed or set()),
             trending=hot is not None, trending_why=hot.why if hot else "", trending_source=hot.source_url if hot else ""))
 
-    shown = sorted((c for c in cards if c.fit in ("strong", "stretch")), key=lambda c: -c.rank)
+    # at one company, several fitting roles fold under the most recent, the better rank breaking ties (D44)
+    shown = sorted((c for c in cards if c.fit in ("strong", "stretch")), key=lambda c: (c.posted_days, -c.rank))
     best: dict[tuple[str, str], Job] = {}
     for card in shown:
         key = (card.company, card.track)
