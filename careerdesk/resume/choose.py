@@ -54,9 +54,11 @@ def _short(text: str, length: int = 70) -> str:
     return text if len(text) <= length else text[:length].rsplit(" ", 1)[0] + "…"
 
 
-def tailor(profile: Profile, track: str, posting: str, keep: tuple[int, ...] = KEEP) -> Tailored:
-    """The resume version for `track`, tailored to the posting's text."""
-    base = version(profile, track)
+def tailor(profile: Profile, track: str, posting: str, keep: tuple[int, ...] = KEEP, base: Version | None = None) -> Tailored:
+    """The resume version for `track`, tailored to the posting's text. `base`: your saved profile resume (D32): its
+    lines are yours, in your order (not ranked), and `keep` only trims from the end of each role."""
+    picked = base is not None
+    base = base or version(profile, track)
     asked = [s.name for s in profile.skills if _asks(posting, ALIASES.get(s.name, [s.name]))]
     counts = Counter(w for w in re.findall(r"[a-z][a-z0-9+#.-]{3,}", posting.lower()) if w not in STOP)
     skill_words = {w for name in asked for word in ALIASES.get(name, [name]) for w in _words(word)}
@@ -69,7 +71,7 @@ def tailor(profile: Profile, track: str, posting: str, keep: tuple[int, ...] = K
 
     changes, jobs = [], []
     for index, job in enumerate(base.jobs):
-        ranked = sorted(job.bullets, key=score, reverse=True)  # stable: equal scores keep the version's order
+        ranked = list(job.bullets) if picked else sorted(job.bullets, key=score, reverse=True)  # stable sort
         limit = keep[min(index, len(keep) - 1)]
         kept, dropped = ranked[:limit], ranked[limit:]
         if kept and job.bullets and kept[0].text != job.bullets[0].text:
@@ -80,8 +82,8 @@ def tailor(profile: Profile, track: str, posting: str, keep: tuple[int, ...] = K
 
     projects = []
     for project in base.projects:
-        ranked = sorted(project.bullets, key=score, reverse=True)[:KEEP_PROJECT]
-        if any(score(b) > 1 for b in ranked):
+        ranked = list(project.bullets) if picked else sorted(project.bullets, key=score, reverse=True)[:KEEP_PROJECT]
+        if picked or any(score(b) > 1 for b in ranked):
             projects.append(project.model_copy(update={"bullets": ranked}))
         else:
             changes.append(f"Left out the {project.name} project: it doesn't speak to this posting")

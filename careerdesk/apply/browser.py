@@ -24,7 +24,8 @@ from urllib.parse import urlparse
 
 from . import store
 from .answers import Answers
-from .fields import answer_for, is_resume, is_resume_group, personal, pick_option
+from .fields import answer_for, form_labels, is_resume, is_resume_group, personal, pick_option
+from .page_scripts import FIELD_JS, GROUP_JS, LABEL_JS
 
 LINKEDIN_HOSTS = ("linkedin.com", "licdn.com", "lnkd.in")  # LinkedIn's pages, its scripts and images, its short links
 APPLY_HOSTS = {"job-boards.greenhouse.io", "boards.greenhouse.io", "jobs.lever.co", "jobs.ashbyhq.com"}
@@ -32,30 +33,6 @@ SUBMITTED = re.compile(r"(thank you for (applying|your application)|application 
                        r"we('ve| have) received your application)", re.I)
 FILL_WAIT_SECONDS = 60  # how long Apply waits for the form to be filled before answering
 _one_window = threading.Lock()  # one application window at a time
-
-# The label of each field, as a person sees it: its own label, aria-label, or placeholder.
-LABEL_JS = """el => {
-  const byId = el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-  const around = el.closest('label');
-  const named = el.getAttribute('aria-labelledby');
-  const text = (byId && byId.innerText) || (around && around.innerText) ||
-    (named && named.split(' ').map(id => (document.getElementById(id) || {}).innerText || '').join(' ')) ||
-    el.getAttribute('aria-label') || el.placeholder || el.name || el.id || '';
-  return text.replace(/\\s+/g, ' ').trim().slice(0, 200);
-}"""
-
-
-# The text of the nearest section around a field that names a document: Greenhouse's newer forms label
-# the file input with its button ("Attach") and put "Resume/CV" or "Cover Letter" in the section heading.
-GROUP_JS = """el => {
-  let node = el.parentElement;
-  for (let i = 0; node && i < 4; i++, node = node.parentElement) {
-    const text = (node.innerText || '').replace(/\\s+/g, ' ').trim();
-    if (/resume|résumé|\\bcv\\b|cover letter/i.test(text)) return text.slice(0, 200);
-  }
-  return '';
-}"""
-
 
 def is_linkedin(url: str) -> bool:
     """True for any address on LinkedIn's hosts, read from the parsed address (so "linkedin.com." with its
@@ -132,6 +109,9 @@ def _fill(page, answers: Answers, resume: Path) -> tuple[list[str], list[str]]:
         filled.append(label)
     if not resume_done:
         left.insert(0, "Resume upload (not found on the page)")
+    choice_fields = [f.evaluate(FIELD_JS) for f in page.query_selector_all("input[type=radio], input[type=checkbox]")
+                     if f.is_visible()]
+    left += form_labels(choice_fields)[1]  # radio buttons and checkboxes are never ticked for you: listed as left
     return filled, list(dict.fromkeys(left))
 
 
@@ -169,15 +149,17 @@ def _session(app: store.Application, answers: Answers, resume: Path, done: threa
         _one_window.release()
 
 
-def grouped(labels: list[str], answers: Answers) -> list[str]:
-    """The questions your answer bank can't answer. Self-identification questions you left blank,
-    and consent questions, are counted as one line each."""
+def grouped(labels: list[str], answers: Answers, choices: list[str] = ()) -> list[str]:
+    """The questions left for you: text fields your answer bank can't answer, and every choice question (radio
+    buttons and checkboxes: never ticked for you). Self-identification questions and consent questions are
+    counted as one line each."""
     open_ones, groups = [], {}
-    for label in dict.fromkeys(l for l in labels if l):
+    choice = set(choices)
+    for label in dict.fromkeys(l for l in [*labels, *choices] if l):
         group = personal(label)
-        if group and not answer_for(label, answers):
+        if group and (label in choice or not answer_for(label, answers)):
             groups[group] = groups.get(group, 0) + 1
-        elif not answer_for(label, answers):
+        elif label in choice or not answer_for(label, answers):
             open_ones.append(label)
     return open_ones + [f"{group} ({n} question{'s' if n > 1 else ''}): left for you" for group, n in groups.items()]
 
@@ -196,9 +178,10 @@ def form_questions(url: str, answers: Answers) -> list[str]:
                 page.wait_for_selector("input[type=file], input[type=email], input[name*=name i]", timeout=15000)
             except Exception:
                 pass
-            return grouped([field.evaluate(LABEL_JS) for field in page.query_selector_all("input, textarea, select")
-                            if (field.get_attribute("type") or "").lower() not in ("hidden", "submit", "button", "file")
-                            and field.is_visible()], answers)
+            labels, choices = form_labels([field.evaluate(FIELD_JS) for field in page.query_selector_all("input, textarea, select")
+                                           if (field.get_attribute("type") or "").lower() not in ("hidden", "submit", "button", "file")
+                                           and field.is_visible()])
+            return grouped(labels, answers, choices)
         finally:
             browser.close()
 

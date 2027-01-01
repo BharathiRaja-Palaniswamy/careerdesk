@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from ..jobs import store as jobs
 from ..review import queue as review
+from ..resume.base import saved_base
 from ..resume.onepage import one_page
 from ..profile.model import Track
 from ..profile.store import load_profile
@@ -61,8 +62,9 @@ def apply(job: Job) -> Applied:
     else:
         app.folder = folders.new_folder(job.company, job.role)
         resume = folders.root() / app.folder / file_name(profile.name)
-        if posting:  # tailored to this posting, on one page (reworded only: no new points without approval)
-            app.changes = one_page(profile, job.track, posting, resume).changes
+        if posting:  # tailored to this posting from your saved resume for the title (D32), reworded only (D41)
+            base, started = saved_base(profile, job.role, job.track)
+            app.changes = [started] + one_page(profile, job.track, posting, resume, base=base).changes
         else:  # nothing to tailor to: the track's version
             make_pdf(version(profile, job.track), resume)
     app.resume = resume.name

@@ -1,6 +1,6 @@
 /* Approving a customized resume (docs/PLAN.md D40): what the job popup shows while a job waits in Approve resume.
 
-     why          what Claude found the resume needed
+     why          what Claude found the resume needed, and which resume it started from (D32)
      new points   each missing skill (found by code) and each new line showing one (under its job), with a box to
                   tick: only ticked ones stay on the resume and join your profile; none is ticked until you do (D42)
      reworded     the summary and each line: before, then after
@@ -97,6 +97,7 @@
     const ticks = {};  // "line:0", "skill:Playwright" -> ticked; nothing is ticked until you tick it
     return [
       el("p", "approve-why", entry.fit_reason || "Claude customized your resume for this posting."),
+      ...(entry.base_note ? [el("p", "muted small", entry.base_note)] : []),
       outLink("Open the PDF", `/api/review/${encodeURIComponent(entry.job.job_id)}/resume`),
       ...[newPoints(entry, ticks), reworded(entry), leftOut(entry)].filter(Boolean),
       actions(entry, ticks),

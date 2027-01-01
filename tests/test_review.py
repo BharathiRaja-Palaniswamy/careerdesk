@@ -23,7 +23,7 @@ JOB = {"job_id": "brought-1", "company": "Stripe", "role": "Senior Frontend Engi
 def database(monkeypatch, tmp_path):
     monkeypatch.setenv("CAREERDESK_DB", str(tmp_path / "test.db"))
     monkeypatch.setattr(agent, "wake", lambda: None)
-    monkeypatch.setattr(agent, "one_page", lambda profile, track, text, path, word=None, note="", propose=False: (
+    monkeypatch.setattr(agent, "one_page", lambda profile, track, text, path, word=None, note="", propose=False, base=None: (
         path.parent.mkdir(parents=True, exist_ok=True), path.write_bytes(b"%PDF"),
         type("T", (), {"changes": ["moved"], "asked": ["React"], "gaps": [], "reworded": [], "worded_by": "code",
                        "fits": False, "fit_reason": "", "added": [], "new_skills": [], "wording": {}})())[2])

@@ -92,3 +92,22 @@ def pick_option(options: list[str], value: str) -> str | None:
         if option.strip().lower().startswith(value.strip().lower()):
             return option
     return None
+
+
+def form_labels(fields: list[dict]) -> tuple[list[str], list[str]]:
+    """(text fields' labels, choice questions) on a form, from what the reader saw of each field ({kind, name, label,
+    question}: browser.FIELD_JS). A radio group, or a group of checkboxes sharing a name, is one question: the
+    question its group asks, not each option's label ("Yes", "No"). A lone checkbox ("I agree to the privacy
+    policy") is a choice question by its own label. CareerDesk never ticks a choice for you, so every choice
+    question is yours to answer on the form."""
+    names = [f["name"] for f in fields if f["kind"] == "checkbox" and f["name"]]
+    labels, choices, seen = [], [], set()
+    for f in fields:
+        if f["kind"] not in ("radio", "checkbox"):
+            labels.append(f["label"])
+        elif f["kind"] == "checkbox" and not (f["name"] and names.count(f["name"]) > 1):
+            choices.append(f["label"])
+        elif f["name"] not in seen:
+            seen.add(f["name"])
+            choices.append(f["question"] or f["name"])
+    return labels, choices

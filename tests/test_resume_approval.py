@@ -60,7 +60,7 @@ def entry(monkeypatch, **made):
     result = type("T", (), {"changes": [], "asked": [], "gaps": [], "reworded": [], "worded_by": "claude", "fits": False,
                             "fit_reason": "", "added": [], "new_skills": [], "wording": {}, **made})()
     calls = []
-    def one_page(profile, track, text, path, word=None, note="", propose=False):
+    def one_page(profile, track, text, path, word=None, note="", propose=False, base=None):
         calls.append(note)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"%PDF")  # the real step always writes the PDF

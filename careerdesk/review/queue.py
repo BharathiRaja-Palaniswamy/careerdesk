@@ -54,6 +54,7 @@ class Entry(BaseModel):
     updated: str
     still_open: bool | None = None  # None: couldn't tell (not a Greenhouse, Lever or Ashby job)
     resume: str = ""  # the tailored PDF, a path under storage/review/
+    base_note: str = ""  # which resume it started from: your saved one for the title, or your whole profile (D32)
     resume_copy: str = ""  # at Ready: <Company> - <Role>/<Your_Name>_Resume.pdf, the file you attach (apply/folders.py)
     changes: list[str] = []
     reworded: list[dict[str, str]] = []  # {"before", "after"}: the summary and lines Claude rewrote (one voice)

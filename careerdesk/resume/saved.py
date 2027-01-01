@@ -17,7 +17,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from ..profile.model import Profile
-from ..profile.store import profile_path
+from ..profile.store import load_profile, profile_path
 from .generator import Choice
 
 
@@ -69,12 +69,14 @@ def every(profile: Profile) -> list[Saved]:
     return sorted(found, key=lambda s: s.made, reverse=True)
 
 
-def get(name: str) -> Saved | None:
+def get(name: str, profile: Profile | None = None) -> Saved | None:
+    """The saved resume for a title; marked stale when `profile` (yours, when not given) changed since it was built."""
     path = folder() / f"{slug(name)}.json"
     if not path.exists():
         return None
     record = json.loads(path.read_text(encoding="utf-8"))
-    return Saved(**{k: v for k, v in record.items() if k != "fingerprint"})
+    now = fingerprint(profile or load_profile())
+    return Saved(**{k: v for k, v in record.items() if k != "fingerprint"}, stale=record.get("fingerprint") != now)
 
 
 def remove(name: str) -> None:

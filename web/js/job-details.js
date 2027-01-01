@@ -94,6 +94,7 @@
     if (entry.status === "attention") nodes.push(el("p", "warn", entry.problem));
     if (entry.status === "ready") nodes.push(CD.reachOut(entry));  // Reach out first (reach-out.js, D41)
     if (entry.status === "ready" && entry.fits) nodes.push(el("p", "approve-why", `Your resume fits as it is: ${entry.fit_reason}`));
+    if (entry.status === "ready" && entry.base_note) nodes.push(el("p", "muted small", entry.base_note));
     const actions = el("div", "actions");
     if (entry.status === "ready") actions.append(button("Apply", "btn", (b) => apply(entry, b)));
     const decide = CD.window.buttons(entry);  // Try again / Ignore, or Not now

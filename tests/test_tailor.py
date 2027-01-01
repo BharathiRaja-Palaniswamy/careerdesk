@@ -68,9 +68,11 @@ def test_apply_tailors_to_a_brought_post(monkeypatch, tmp_path):
     monkeypatch.setenv("CAREERDESK_DB", str(tmp_path / "test.db"))
     tailored = []
     monkeypatch.setattr("careerdesk.apply.routes.one_page",
-                        lambda profile, track, text, path: (tailored.append(text), type("T", (), {"changes": ["moved"]})())[1])
+                        lambda profile, track, text, path, base=None: (tailored.append(text), type("T", (), {"changes": ["moved"]})())[1])
     monkeypatch.setattr("careerdesk.apply.routes.open_and_fill", lambda *a: {"filled": [], "left": []})
     done = client.post("/api/apply", json={"job_id": "pasted-1", "company": "Acme", "role": "Senior Frontend Engineer",
                                            "track": "frontend", "url": "https://job-boards.greenhouse.io/acme/jobs/1",
                                            "description": FRONTEND_POST}).json()
-    assert tailored == [FRONTEND_POST] and done["application"]["changes"] == ["moved"]
+    changes = done["application"]["changes"]
+    assert tailored == [FRONTEND_POST] and changes[1:] == ["moved"]
+    assert changes[0].startswith("No saved Frontend Engineer resume")  # which resume it started from (D32)

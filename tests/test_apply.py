@@ -154,3 +154,26 @@ def test_folder_names_are_readable_and_safe_on_any_disk():
     assert folder_name("OpenAI", "Applied AI Engineer, Mid-Market Enterprise") == "OpenAI - Applied AI Engineer, Mid-Market Enterprise"
     assert folder_name("A/B Co", "Engineer: Platform*") == "A B Co - Engineer Platform"
     assert folder_name("..", "") == "-"
+
+
+def test_a_choice_group_is_one_question_not_each_option():
+    from careerdesk.apply.fields import form_labels
+    fields = [{"kind": "text", "name": "why", "label": "Why us?", "question": ""},
+              {"kind": "radio", "name": "sponsor", "label": "Yes", "question": "Will you require visa sponsorship?"},
+              {"kind": "radio", "name": "sponsor", "label": "No", "question": "Will you require visa sponsorship?"},
+              {"kind": "checkbox", "name": "stack", "label": "React", "question": "Which have you used?"},
+              {"kind": "checkbox", "name": "stack", "label": "Vue", "question": "Which have you used?"},
+              {"kind": "checkbox", "name": "consent", "label": "I agree to the privacy policy", "question": "x"},
+              {"kind": "radio", "name": "remote", "label": "Yes", "question": ""}]
+    labels, choices = form_labels(fields)
+    assert labels == ["Why us?"]
+    assert choices == ["Will you require visa sponsorship?", "Which have you used?", "I agree to the privacy policy",
+                       "remote"]  # no group question found: its name
+
+
+def test_every_choice_question_is_left_for_you_even_one_your_answers_cover():
+    from careerdesk.apply.browser import grouped
+    choices = ["Will you require visa sponsorship?", "I agree to the privacy policy"]
+    assert answer_for("Will you require visa sponsorship?", ME) is not None  # your answer bank covers it...
+    assert grouped(["Why us?"], ME, choices) == ["Why us?", "Will you require visa sponsorship?",  # ...but no one ticks it
+                                                 "Consent (1 question): left for you"]

@@ -30,6 +30,7 @@ from ..jobs import store as jobs
 from ..jobs.fetch import FetchError
 from ..profile.store import load_profile
 from ..referral.link import Unreadable, from_link
+from ..resume.base import saved_base
 from ..resume.onepage import one_page
 from ..resume.writer import Wording, write
 from . import queue
@@ -115,8 +116,10 @@ def _resume(entry: queue.Entry, posting: str, word=None) -> str:
     (it waits for your approval, D40), else "ready"."""
     job = entry.job
     path = folder(job.job_id) / "resume.pdf"
-    made = one_page(load_profile(), job.track, posting or job.role, path, word=word or write, note=entry.note,
-                    propose=True)
+    profile = load_profile()
+    base, entry.base_note = saved_base(profile, job.role, job.track)
+    made = one_page(profile, job.track, posting or job.role, path, word=word or write, note=entry.note,
+                    propose=True, base=base)
     entry.resume, entry.changes, entry.asked, entry.gaps = str(path), made.changes, made.asked, made.gaps
     entry.reworded, entry.worded_by = made.reworded, made.worded_by
     entry.fits, entry.fit_reason = made.fits, made.fit_reason
